@@ -1,0 +1,265 @@
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Edges } from '@react-three/drei';
+import { palette } from '../../theme/palette';
+import { useGameStore } from '../../store/useGameStore';
+
+function VoxelBlock({
+  position,
+  args,
+  color,
+  emissive,
+  emissiveIntensity = 0,
+  rotation = [0, 0, 0],
+  castShadow = true,
+  receiveShadow = true,
+  edgeColor = palette.crust,
+}) {
+  return (
+    <mesh
+      position={position}
+      rotation={rotation}
+      castShadow={castShadow}
+      receiveShadow={receiveShadow}
+    >
+      <boxGeometry args={args} />
+      <meshToonMaterial
+        color={color}
+        emissive={emissive}
+        emissiveIntensity={emissiveIntensity}
+      />
+      <Edges threshold={15} color={edgeColor} />
+    </mesh>
+  );
+}
+
+function VoxelGridFloor() {
+  const tiles = useMemo(() => {
+    const list = [];
+    for (let x = -3; x <= 4; x += 1) {
+      for (let z = -3; z <= 4; z += 1) {
+        const isAlt = (x + z) % 2 === 0;
+        list.push({
+          key: `${x}_${z}`,
+          position: [x, -0.1, z],
+          color: isAlt ? palette.grass : palette.darkGrass,
+        });
+      }
+    }
+    return list;
+  }, []);
+
+  return (
+    <group>
+      {tiles.map((tile) => (
+        <VoxelBlock
+          key={tile.key}
+          position={tile.position}
+          args={[0.98, 0.2, 0.98]}
+          color={tile.color}
+          castShadow={false}
+        />
+      ))}
+    </group>
+  );
+}
+
+function VoxelBrickWalls() {
+  const backBricks = useMemo(() => {
+    const list = [];
+    for (let row = 0; row < 4; row += 1) {
+      for (let col = -3; col <= 4; col += 1) {
+        const isAlt = (row + col) % 2 === 0;
+        list.push({
+          key: `b_${row}_${col}`,
+          position: [col, 0.5 + row * 1.0, -3.6],
+          color: isAlt ? palette.base : palette.surface0,
+        });
+      }
+    }
+    return list;
+  }, []);
+
+  const leftBricks = useMemo(() => {
+    const list = [];
+    for (let row = 0; row < 4; row += 1) {
+      for (let col = -3; col <= 4; col += 1) {
+        const isAlt = (row + col) % 2 === 0;
+        list.push({
+          key: `l_${row}_${col}`,
+          position: [-3.6, 0.5 + row * 1.0, col],
+          color: isAlt ? palette.mantle : palette.base,
+        });
+      }
+    }
+    return list;
+  }, []);
+
+  return (
+    <group>
+      {backBricks.map((b) => (
+        <VoxelBlock
+          key={b.key}
+          position={b.position}
+          args={[0.98, 0.98, 0.24]}
+          color={b.color}
+          castShadow={false}
+        />
+      ))}
+      {leftBricks.map((b) => (
+        <VoxelBlock
+          key={b.key}
+          position={b.position}
+          args={[0.24, 0.98, 0.98]}
+          color={b.color}
+          castShadow={false}
+        />
+      ))}
+    </group>
+  );
+}
+
+function VoxelLaptop({ position = [0, 0.84, 0.14], monitorStatus = 'offline' }) {
+  const screenMatRef = useRef(null);
+  const isOffline = monitorStatus === 'offline';
+  const isError = monitorStatus === 'error';
+
+  const screenColor = isOffline
+    ? palette.surface0
+    : isError
+      ? palette.red
+      : monitorStatus === 'online'
+        ? palette.green
+        : palette.blue;
+  const baseIntensity = isOffline ? 0.15 : isError ? 0.9 : 0.75;
+
+  useFrame((state) => {
+    if (!screenMatRef.current) return;
+    const { combo } = useGameStore.getState();
+    const boost = combo >= 8 ? 0.35 + Math.sin(state.clock.elapsedTime * 8) * 0.2 : 0;
+    screenMatRef.current.emissiveIntensity = baseIntensity + boost;
+  });
+
+  return (
+    <group position={position}>
+      <VoxelBlock position={[0, 0.02, 0]} args={[0.52, 0.04, 0.36]} color={palette.surface2} />
+      <VoxelBlock
+        position={[0, 0.045, 0.02]}
+        args={[0.42, 0.015, 0.18]}
+        color={palette.crust}
+        emissive={palette.blue}
+        emissiveIntensity={0.35}
+      />
+      <group position={[0, 0.04, -0.16]} rotation={[-0.28, 0, 0]}>
+        <VoxelBlock position={[0, 0.18, 0]} args={[0.52, 0.36, 0.035]} color={palette.surface1} />
+        <mesh position={[0, 0.18, 0.02]}>
+          <boxGeometry args={[0.44, 0.28, 0.01]} />
+          <meshToonMaterial
+            ref={screenMatRef}
+            color={screenColor}
+            emissive={screenColor}
+            emissiveIntensity={baseIntensity}
+          />
+          <Edges threshold={15} color={palette.crust} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function VoxelShelfWithJars({ position }) {
+  const jars = [
+    { x: -0.75, color: palette.mauve, lid: palette.yellow },
+    { x: -0.35, color: palette.blue, lid: palette.sky },
+    { x: 0.05, color: palette.green, lid: palette.yellow },
+    { x: 0.45, color: palette.sky, lid: palette.blue },
+    { x: 0.85, color: palette.yellow, lid: palette.mauve },
+  ];
+
+  return (
+    <group position={position}>
+      <VoxelBlock position={[0, 0, 0]} args={[2.2, 0.08, 0.36]} color={palette.surface1} />
+      <VoxelBlock position={[-0.85, -0.1, -0.1]} args={[0.1, 0.14, 0.12]} color={palette.surface0} />
+      <VoxelBlock position={[0.85, -0.1, -0.1]} args={[0.1, 0.14, 0.12]} color={palette.surface0} />
+
+      {jars.map((jar, idx) => (
+        <group key={idx} position={[jar.x, 0.16, 0]}>
+          <VoxelBlock position={[0, 0, 0]} args={[0.22, 0.24, 0.22]} color={jar.color} />
+          <VoxelBlock position={[0, 0.14, 0]} args={[0.25, 0.06, 0.25]} color={jar.lid} />
+          <VoxelBlock position={[0, 0.02, 0.12]} args={[0.12, 0.08, 0.02]} color={palette.text} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function VoxelChair({ position, rotation = [0, 0, 0] }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <VoxelBlock position={[0, 0.04, 0]} args={[0.48, 0.08, 0.48]} color={palette.surface2} />
+      <VoxelBlock position={[0, 0.24, 0]} args={[0.12, 0.32, 0.12]} color={palette.surface1} />
+      <VoxelBlock position={[0, 0.44, 0]} args={[0.52, 0.1, 0.52]} color={palette.surface0} />
+      <VoxelBlock position={[0, 0.74, -0.21]} args={[0.52, 0.52, 0.1]} color={palette.surface0} />
+    </group>
+  );
+}
+
+export default function StudioRoom() {
+  const monitorStatus = useGameStore((state) => state.monitorStatus);
+  const ledMatRef = useRef(null);
+
+  useFrame((state) => {
+    if (!ledMatRef.current) return;
+    const { combo } = useGameStore.getState();
+    const pulse =
+      combo >= 8
+        ? 0.8 + Math.sin(state.clock.elapsedTime * 7) * 0.35
+        : Math.min(combo * 0.05, 0.3);
+    ledMatRef.current.emissiveIntensity = 1.2 + pulse;
+  });
+
+  return (
+    <group>
+      <VoxelGridFloor />
+      <VoxelBrickWalls />
+
+      {/* Voxel Area Rug (Sand & Oak) */}
+      <VoxelBlock
+        position={[0, 0.02, -0.2]}
+        args={[4.4, 0.04, 3.2]}
+        color={palette.sand}
+        castShadow={false}
+      />
+
+      {/* Voxel Wall LED Strip */}
+      <mesh position={[0, 2.5, -3.44]}>
+        <boxGeometry args={[3.6, 0.09, 0.05]} />
+        <meshToonMaterial
+          ref={ledMatRef}
+          color={palette.blue}
+          emissive={palette.blue}
+          emissiveIntensity={1.2}
+        />
+        <Edges threshold={15} color={palette.crust} />
+      </mesh>
+
+      {/* Back Voxel Shelves with Jars & Makeup Boxes */}
+      <VoxelShelfWithJars position={[-1.9, 1.95, -3.25]} />
+      <VoxelShelfWithJars position={[1.9, 2.15, -3.25]} />
+
+      {/* Wooden Voxel Cashier Desk */}
+      <group position={[0, 0, -1.2]}>
+        <VoxelBlock position={[0, 0.78, 0]} args={[3.1, 0.12, 1.2]} color={palette.wood} />
+        <VoxelBlock position={[0, 0.68, 0.56]} args={[3.1, 0.08, 0.08]} color={palette.grass} />
+        <VoxelBlock position={[-1.38, 0.36, 0]} args={[0.18, 0.72, 1.0]} color={palette.dirt} />
+        <VoxelBlock position={[1.38, 0.36, 0]} args={[0.18, 0.72, 1.0]} color={palette.dirt} />
+
+        <VoxelLaptop position={[0, 0.84, 0.12]} monitorStatus={monitorStatus} />
+      </group>
+
+      {/* Voxel Chairs */}
+      <VoxelChair position={[-0.65, 0, -0.45]} rotation={[0, Math.PI + 0.2, 0]} />
+      <VoxelChair position={[1.05, 0, -0.35]} rotation={[0, Math.PI - 0.3, 0]} />
+    </group>
+  );
+}
