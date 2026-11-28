@@ -92,6 +92,8 @@ export default function Page05_VariablesAndTypes() {
           <CoddyJavaIDE
             key="p5_boss_ide"
             fileName={scene5Data.bossTask.fileName}
+            exerciseTitle={scene5Data.bossTask.title}
+            exerciseGuidelines={scene5Data.bossTask.guidelines}
             initialCode={scene5Data.bossTask.initialCode}
             expectedClassName={scene5Data.bossTask.expectedClassName}
             expectedOutput={scene5Data.bossTask.expectedOutput}

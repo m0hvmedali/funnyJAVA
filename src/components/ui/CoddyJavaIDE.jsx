@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { useGameStore } from '../../store/useGameStore';
 import { validateJavaProgram } from '../../utils/javaValidator';
+import { requestAiMistakeAnalysis } from '../../services/aiMentorClient';
 import { palette } from '../../theme/palette';
 
 function defineMinecraftTheme(monaco) {
@@ -33,6 +34,8 @@ function defineMinecraftTheme(monaco) {
 export default function CoddyJavaIDE({
   fileName,
   initialCode = '',
+  exerciseTitle = '',
+  exerciseGuidelines = [],
   expectedClassName,
   expectedOutput,
   requiredTokens = [],
@@ -51,24 +54,105 @@ export default function CoddyJavaIDE({
   onComplete,
 }) {
   const userName = useGameStore((state) => state.userName);
+  const activeLevelId = useGameStore((state) => state.activeLevelId);
+  const activePageId = useGameStore((state) => state.activePageId);
   const triggerUserTyping = useGameStore((state) => state.triggerUserTyping);
   const setMentorState = useGameStore((state) => state.setMentorState);
   const setMonitorStatus = useGameStore((state) => state.setMonitorStatus);
   const addXp = useGameStore((state) => state.addXp);
+  const recordIdeAttempt = useGameStore((state) => state.recordIdeAttempt);
+  const setIdeHintLevel = useGameStore((state) => state.setIdeHintLevel);
+  const resetIdeSession = useGameStore((state) => state.resetIdeSession);
+
+  const exerciseKey = `${activeLevelId}:${activePageId}:${fileName}`;
+  const sessionAttempts = useGameStore(
+    (state) => state.ideSessions[exerciseKey]?.attempts ?? 0
+  );
 
   const [code, setCode] = useState(initialCode);
   const [activeTab, setActiveTab] = useState('tests'); // 'tests' | 'mentor' | 'hints'
   const [runResult, setRunResult] = useState(null);
-  const [attempts, setAttempts] = useState(0);
   const [xpAwarded, setXpAwarded] = useState(0);
   const [revealedHints, setRevealedHints] = useState(0);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiAnalysis, setAiAnalysis] = useState(null);
+  const [aiFallback, setAiFallback] = useState(false);
+
+  const abortControllerRef = useRef(null);
+  const requestSeqRef = useRef(0);
+  const activeKeyRef = useRef(exerciseKey);
+  const inFlightSignatureRef = useRef('');
+
+  useEffect(() => {
+    activeKeyRef.current = exerciseKey;
+    return () => {
+      requestSeqRef.current += 1;
+      abortControllerRef.current?.abort();
+      inFlightSignatureRef.current = '';
+    };
+  }, [exerciseKey]);
 
   const displayName = userName.trim() || 'Developer';
 
-  const handleRun = () => {
-    const nextAttempt = attempts + 1;
-    setAttempts(nextAttempt);
+  const triggerAiAnalysis = async ({
+    submittedCode,
+    validatorResult,
+    attemptCount,
+    hintLevel,
+  }) => {
+    const signature = `${exerciseKey}::${hintLevel}::${submittedCode}`;
+    if (inFlightSignatureRef.current === signature) {
+      return;
+    }
 
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    inFlightSignatureRef.current = signature;
+
+    requestSeqRef.current += 1;
+    const seq = requestSeqRef.current;
+
+    setAiLoading(true);
+    setAiFallback(false);
+    setMentorState('thinking');
+
+    const res = await requestAiMistakeAnalysis(
+      {
+        code: submittedCode,
+        validatorResult,
+        exerciseContext: {
+          title: exerciseTitle || fileName,
+          guidelines: exerciseGuidelines,
+        },
+        attemptCount,
+        hintLevel,
+      },
+      controller.signal
+    );
+
+    if (res.aborted) {
+      return;
+    }
+    if (requestSeqRef.current !== seq || activeKeyRef.current !== exerciseKey) {
+      return;
+    }
+
+    inFlightSignatureRef.current = '';
+    setAiLoading(false);
+
+    if (res.ok && res.analysis) {
+      setAiAnalysis(res.analysis);
+      setAiFallback(false);
+      setMentorState(res.analysis.characterEmotion || 'hint');
+    } else {
+      setAiAnalysis(null);
+      setAiFallback(true);
+      setMentorState('hint');
+    }
+  };
+
+  const handleRun = () => {
     const result = validateJavaProgram(code, {
       expectedClassName,
       expectedOutput,
@@ -86,6 +170,14 @@ export default function CoddyJavaIDE({
     setRunResult(result);
 
     if (result.passed) {
+      requestSeqRef.current += 1;
+      abortControllerRef.current?.abort();
+      inFlightSignatureRef.current = '';
+      setAiLoading(false);
+      setAiAnalysis(null);
+      setAiFallback(false);
+
+      const nextAttempt = sessionAttempts + 1;
       setMentorState('happy');
       setMonitorStatus('online');
       if (xpAwarded === 0) {
@@ -94,22 +186,54 @@ export default function CoddyJavaIDE({
         setXpAwarded(earned);
       }
       setActiveTab('tests');
-    } else {
-      setMentorState('hint');
-      setMonitorStatus('error');
+      return;
     }
+
+    recordIdeAttempt(exerciseKey, result.errorType);
+    const updatedSession = useGameStore.getState().ideSessions[exerciseKey];
+    const nextAttempt = updatedSession?.attempts ?? 1;
+    const nextHintLevel = updatedSession?.hintLevel ?? 1;
+
+    setMonitorStatus('error');
+    setAiAnalysis(null);
+    triggerAiAnalysis({
+      submittedCode: code,
+      validatorResult: result,
+      attemptCount: nextAttempt,
+      hintLevel: nextHintLevel,
+    });
+  };
+
+  const handleRequestNextAiHint = () => {
+    if (!runResult || runResult.passed || aiLoading || !aiAnalysis) return;
+    const nextLevel = Math.min(3, aiAnalysis.hintLevel + 1);
+    if (nextLevel === aiAnalysis.hintLevel) return;
+
+    setIdeHintLevel(exerciseKey, nextLevel);
+    triggerAiAnalysis({
+      submittedCode: code,
+      validatorResult: runResult,
+      attemptCount: Math.max(1, sessionAttempts),
+      hintLevel: nextLevel,
+    });
   };
 
   const handleClear = () => {
+    requestSeqRef.current += 1;
+    abortControllerRef.current?.abort();
+    inFlightSignatureRef.current = '';
     setCode('');
     setRunResult(null);
+    setAiLoading(false);
+    setAiAnalysis(null);
+    setAiFallback(false);
     setMentorState('idle');
     setMonitorStatus('offline');
   };
 
   const tabs = [
     { id: 'tests', label: 'Test Cases' },
-    { id: 'mentor', label: 'Eng. Mohamed' },
+    { id: 'mentor', label: aiLoading ? 'Eng. Mohamed ⏳' : 'Eng. Mohamed' },
     { id: 'hints', label: `Hints (${revealedHints}/${hints.length})` },
   ];
 
@@ -313,7 +437,10 @@ export default function CoddyJavaIDE({
                       </p>
                       <button
                         type="button"
-                        onClick={onComplete}
+                        onClick={() => {
+                          resetIdeSession(exerciseKey);
+                          onComplete();
+                        }}
                         className="mc-btn mc-btn-grass shrink-0 cursor-pointer px-4 py-2 text-xs"
                       >
                         {nextButtonLabel} ←
@@ -326,7 +453,7 @@ export default function CoddyJavaIDE({
           )}
 
           {activeTab === 'mentor' && (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {runResult === null ? (
                 <p className="text-xs leading-relaxed" style={{ color: palette.subtext }}>
                   Eng. Mohamed متابع معاكي بصمت.. اكتبي الكود واضغطي Run Code ▶ لما تجهزي.
@@ -345,16 +472,101 @@ export default function CoddyJavaIDE({
                   </span>
                 </div>
               ) : (
-                <div
-                  className="mc-slot p-3 text-xs leading-relaxed"
-                  style={{
-                    borderColor: palette.yellow,
-                    color: palette.yellow,
-                  }}
-                >
-                  <span className="font-bold">Eng. Mohamed: </span>
-                  <span className="break-words">{runResult.mentorHint}</span>
-                </div>
+                <>
+                  {/* Local Validator Fallback / Immediate Guidance */}
+                  <div
+                    className="mc-slot p-3 text-xs leading-relaxed"
+                    style={{
+                      borderColor: palette.yellow,
+                      color: palette.yellow,
+                    }}
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <span className="font-bold">فحص المحرر المحلي (Validator):</span>
+                      {runResult.errorType && (
+                        <span
+                          dir="ltr"
+                          className="mc-badge px-2 py-0.5 font-mono text-[10px]"
+                          style={{ backgroundColor: palette.crust, color: palette.subtext }}
+                        >
+                          {runResult.errorType}
+                        </span>
+                      )}
+                    </div>
+                    <p className="break-words">{runResult.mentorHint}</p>
+                  </div>
+
+                  {/* AI Mentor Loading State */}
+                  {aiLoading && (
+                    <div
+                      className="mc-slot p-3 text-xs leading-relaxed"
+                      style={{
+                        borderColor: palette.sky,
+                        color: palette.sky,
+                      }}
+                    >
+                      <span className="font-bold">Eng. Mohamed بيفكر في شرح الخطأ... ⏳</span>
+                      <span className="mr-1 text-[11px]" style={{ color: palette.subtext }}>
+                        تقدري تكملي تعديل الكود عادي في نفس الوقت.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* AI Mentor Structured Explanation & Progressive Hint */}
+                  {!aiLoading && aiAnalysis && (
+                    <div
+                      className="mc-panel space-y-2 p-3 text-xs leading-relaxed"
+                      style={{ borderColor: palette.sky }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold" style={{ color: palette.sky }}>
+                          شرح Eng. Mohamed (AI):
+                        </span>
+                        <span
+                          className="mc-badge px-2 py-0.5 font-mono text-[10px] font-bold"
+                          style={{ backgroundColor: palette.crust, color: palette.yellow }}
+                        >
+                          تلميح مستوى {aiAnalysis.hintLevel}/3
+                        </span>
+                      </div>
+
+                      <p className="break-words" style={{ color: palette.text }}>
+                        {aiAnalysis.explanation}
+                      </p>
+
+                      <div
+                        className="mc-slot p-2.5"
+                        style={{ borderColor: palette.yellow, color: palette.yellow }}
+                      >
+                        <span className="font-bold">التلميح: </span>
+                        <span className="break-words">{aiAnalysis.hint}</span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="text-[11px]" style={{ color: palette.green }}>
+                          {aiAnalysis.encouragement}
+                        </span>
+
+                        {aiAnalysis.hintLevel < 3 && (
+                          <button
+                            type="button"
+                            onClick={handleRequestNextAiHint}
+                            className="mc-btn mc-btn-gold cursor-pointer px-3 py-1 text-[11px]"
+                          >
+                            تلميح أوضح (مستوى {aiAnalysis.hintLevel + 1}/3)
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Safe Fallback Notice if AI Failed/Timed Out */}
+                  {!aiLoading && aiFallback && !aiAnalysis && (
+                    <p className="text-[11px]" style={{ color: palette.subtext }}>
+                      المساعد الذكي غير متاح حالياً — توجيه المحرر المحلي فوق يكفيكِ لتصحيح الخطأ.
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}

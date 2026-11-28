@@ -237,6 +237,8 @@ export default function Page01_EngineStart() {
           <CoddyJavaIDE
             key="stage4_boss"
             fileName={scene1Data.stage4Boss.fileName}
+            exerciseTitle={scene1Data.stage4Boss.title}
+            exerciseGuidelines={scene1Data.stage4Boss.guidelines}
             expectedClassName={scene1Data.stage4Boss.expectedClassName}
             expectedOutput={scene1Data.stage4Boss.expectedOutput}
             hints={scene1Data.stage4Boss.hints}

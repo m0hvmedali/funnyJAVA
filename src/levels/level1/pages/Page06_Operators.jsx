@@ -92,6 +92,8 @@ export default function Page06_Operators() {
           <CoddyJavaIDE
             key="p6_boss_ide"
             fileName={scene6Data.bossTask.fileName}
+            exerciseTitle={scene6Data.bossTask.title}
+            exerciseGuidelines={scene6Data.bossTask.guidelines}
             initialCode={scene6Data.bossTask.initialCode}
             expectedClassName={scene6Data.bossTask.expectedClassName}
             expectedOutput={scene6Data.bossTask.expectedOutput}

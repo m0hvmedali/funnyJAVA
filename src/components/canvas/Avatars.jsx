@@ -245,18 +245,31 @@ function BlockyMentorAvatar({ userPositionRef }) {
     const targetRotY = workspaceMode === 'desk' ? Math.PI - 0.35 : Math.PI - 0.5;
     rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, step);
 
-    // Stepped discrete head expressions (joyful blocky turns left & right)
+    // Stepped discrete head expressions (joyful blocky turns left & right, tilt on hint/thinking)
     if (headRef.current) {
-      const steppedYaw = Math.round(Math.sin(t * 3.2) * 2) * 0.12;
-      const targetHeadZ = mentorState === 'hint' ? 0.22 : 0;
+      const steppedYaw =
+        mentorState === 'thinking'
+          ? Math.sin(t * 2.0) * 0.14
+          : Math.round(Math.sin(t * 3.2) * 2) * 0.12;
+      const targetHeadZ =
+        mentorState === 'hint' ? 0.22 : mentorState === 'thinking' ? -0.18 : 0;
       headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, steppedYaw, step);
       headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, targetHeadZ, step);
     }
 
     if (leftArmRef.current && rightArmRef.current) {
-      const cheer = mentorState === 'happy' ? -0.9 + Math.sin(t * 8) * 0.25 : 0;
+      const cheer =
+        mentorState === 'happy'
+          ? -0.9 + Math.sin(t * 8) * 0.25
+          : mentorState === 'thinking'
+            ? -0.65
+            : 0;
       leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, cheer, step);
-      rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, -cheer * 0.5, step);
+      rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
+        rightArmRef.current.rotation.x,
+        mentorState === 'thinking' ? 0 : -cheer * 0.5,
+        step
+      );
     }
 
     if (haloRef.current) {
@@ -267,10 +280,17 @@ function BlockyMentorAvatar({ userPositionRef }) {
     }
 
     if (hintCubeRef.current) {
-      const targetScale = mentorState === 'hint' ? 1 : 0.001;
+      const showCube = mentorState === 'hint' || mentorState === 'thinking';
+      const targetScale = showCube ? (mentorState === 'thinking' ? 0.78 + Math.sin(t * 5) * 0.12 : 1) : 0.001;
       hintCubeRef.current.scale.setScalar(THREE.MathUtils.lerp(hintCubeRef.current.scale.x, targetScale, step));
-      hintCubeRef.current.rotation.y = t * 2.5;
+      hintCubeRef.current.rotation.y = t * (mentorState === 'thinking' ? 4.0 : 2.5);
       hintCubeRef.current.visible = hintCubeRef.current.scale.x > 0.05;
+      const mat = hintCubeRef.current.material;
+      if (mat) {
+        const targetColor = mentorState === 'thinking' ? palette.sky : palette.yellow;
+        mat.color.set(targetColor);
+        mat.emissive.set(targetColor);
+      }
     }
   });
 

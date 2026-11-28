@@ -87,6 +87,8 @@ export default function Page04_Comments() {
           <CoddyJavaIDE
             key="p4_boss_ide"
             fileName={scene4Data.bossTask.fileName}
+            exerciseTitle={scene4Data.bossTask.title}
+            exerciseGuidelines={scene4Data.bossTask.guidelines}
             initialCode={scene4Data.bossTask.initialCode}
             expectedClassName={scene4Data.bossTask.expectedClassName}
             expectedOutput={scene4Data.bossTask.expectedOutput}

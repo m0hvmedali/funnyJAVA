@@ -92,6 +92,8 @@ export default function Page08_StringConcatenation() {
           <CoddyJavaIDE
             key="p8_boss_ide"
             fileName={scene8Data.bossTask.fileName}
+            exerciseTitle={scene8Data.bossTask.title}
+            exerciseGuidelines={scene8Data.bossTask.guidelines}
             initialCode={scene8Data.bossTask.initialCode}
             expectedClassName={scene8Data.bossTask.expectedClassName}
             expectedOutput={scene8Data.bossTask.expectedOutput}

@@ -7,7 +7,7 @@ export const useGameStore = create(
       userName: '',
       userImage: null,
       isStarted: false,
-      mentorState: 'idle', // 'idle' | 'happy' | 'hint'
+      mentorState: 'idle', // 'idle' | 'thinking' | 'hint' | 'happy'
       currentStep: 'intro', // 'intro' | 'notes' | 'stage1_ghost' | 'stage2_fill' | 'stage3_bugsmash' | 'stage4_boss' | 'outro'
       dialogueIndex: 0,
       masteryProgress: 0,
@@ -40,6 +40,9 @@ export const useGameStore = create(
       // DevTools State (non-persisted)
       devUnlockAll: false,
       devForceCelebration: false,
+
+      // In-Session IDE Attempt & Progressive Hint Tracking (non-persisted)
+      ideSessions: {},
 
       // Live Avatar Typing States
       lastKeystrokeTime: 0,
@@ -125,6 +128,58 @@ export const useGameStore = create(
 
       setMentorTyping: (mentorTyping) => set({ mentorTyping }),
 
+      recordIdeAttempt: (exerciseKey, errorType = null) =>
+        set((state) => {
+          const prev = state.ideSessions[exerciseKey] || {
+            attempts: 0,
+            consecutiveSameError: 0,
+            lastErrorType: null,
+            hintLevel: 1,
+          };
+          const nextAttempts = prev.attempts + 1;
+          const isSameError = Boolean(errorType && errorType === prev.lastErrorType);
+          const nextConsecutive = isSameError ? prev.consecutiveSameError + 1 : 1;
+          const nextHintLevel = Math.min(3, Math.max(1, isSameError ? nextConsecutive : 1));
+          return {
+            ideSessions: {
+              ...state.ideSessions,
+              [exerciseKey]: {
+                attempts: nextAttempts,
+                consecutiveSameError: nextConsecutive,
+                lastErrorType: errorType,
+                hintLevel: nextHintLevel,
+              },
+            },
+          };
+        }),
+
+      setIdeHintLevel: (exerciseKey, hintLevel) =>
+        set((state) => {
+          const prev = state.ideSessions[exerciseKey] || {
+            attempts: 0,
+            consecutiveSameError: 0,
+            lastErrorType: null,
+            hintLevel: 1,
+          };
+          return {
+            ideSessions: {
+              ...state.ideSessions,
+              [exerciseKey]: {
+                ...prev,
+                hintLevel: Math.min(3, Math.max(1, hintLevel)),
+              },
+            },
+          };
+        }),
+
+      resetIdeSession: (exerciseKey) =>
+        set((state) => {
+          if (!state.ideSessions[exerciseKey]) return state;
+          const next = { ...state.ideSessions };
+          delete next[exerciseKey];
+          return { ideSessions: next };
+        }),
+
       toggleDevUnlockAll: () =>
         set((state) => ({ devUnlockAll: !state.devUnlockAll })),
 
@@ -194,6 +249,7 @@ export const useGameStore = create(
           workspaceMode: 'wide',
           combo: 0,
           ddaMistakes: 0,
+          ideSessions: {},
         }),
 
       resetIntro: () =>

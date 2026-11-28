@@ -285,6 +285,8 @@ export default function Page02_ReceiptFormatting() {
           <CoddyJavaIDE
             key="p2_stage4_boss"
             fileName={scene2Data.stage4Boss.fileName}
+            exerciseTitle={scene2Data.stage4Boss.title}
+            exerciseGuidelines={scene2Data.stage4Boss.guidelines}
             expectedClassName={scene2Data.stage4Boss.expectedClassName}
             expectedOutput={scene2Data.stage4Boss.expectedOutput}
             requiredTokens={scene2Data.stage4Boss.requiredTokens}

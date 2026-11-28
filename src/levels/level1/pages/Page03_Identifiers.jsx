@@ -236,6 +236,8 @@ export default function Page03_Identifiers() {
           <CoddyJavaIDE
             key="p3_stage4_boss"
             fileName={scene3Data.stage4Boss.fileName}
+            exerciseTitle={scene3Data.stage4Boss.title}
+            exerciseGuidelines={scene3Data.stage4Boss.guidelines}
             expectedClassName={scene3Data.stage4Boss.expectedClassName}
             expectedOutput={scene3Data.stage4Boss.expectedOutput}
             requiredDeclarations={scene3Data.stage4Boss.requiredDeclarations}
