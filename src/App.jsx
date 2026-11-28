@@ -3,6 +3,7 @@ import AvatarCursorLayer from './components/canvas/AvatarCursorLayer';
 import LevelNavigator from './components/layout/LevelNavigator';
 import Onboarding from './components/ui/Onboarding';
 import KnowledgeVaultModal from './components/ui/KnowledgeVaultModal';
+import MentorSideBubble from './components/ui/MentorSideBubble';
 import DevToolbar from './components/dev/DevToolbar';
 import JourneyMap from './components/layout/JourneyMap';
 import Page01_EngineStart from './levels/level1/pages/Page01_EngineStart';
@@ -84,6 +85,9 @@ export default function App() {
 
       {/* Persistent Knowledge Vault Modal */}
       {isStarted && <KnowledgeVaultModal />}
+
+      {/* Isolated Side Speech Bubble for Eng. Mohamed */}
+      <MentorSideBubble />
 
       {/* 3D Floating Voxel Avatar Cursor Layer */}
       {isStarted && <AvatarCursorLayer />}

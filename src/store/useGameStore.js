@@ -44,9 +44,14 @@ export const useGameStore = create(
       // In-Session IDE Attempt & Progressive Hint Tracking (non-persisted)
       ideSessions: {},
 
-      // Live Avatar Typing States
+      // Side Mentor Speech Bubble State (non-persisted)
+      mentorBubble: null,
+      mentorHintRequestNonce: 0,
+
+      // Live Avatar Typing & Speaking States
       lastKeystrokeTime: 0,
       mentorTyping: false,
+      mentorSpeaking: false,
 
       setUserName: (userName) => set({ userName }),
 
@@ -128,6 +133,8 @@ export const useGameStore = create(
 
       setMentorTyping: (mentorTyping) => set({ mentorTyping }),
 
+      setMentorSpeaking: (mentorSpeaking) => set({ mentorSpeaking }),
+
       recordIdeAttempt: (exerciseKey, errorType = null) =>
         set((state) => {
           const prev = state.ideSessions[exerciseKey] || {
@@ -179,6 +186,13 @@ export const useGameStore = create(
           delete next[exerciseKey];
           return { ideSessions: next };
         }),
+
+      setMentorBubble: (mentorBubble) => set({ mentorBubble }),
+
+      clearMentorBubble: () => set({ mentorBubble: null }),
+
+      triggerMentorNextHint: () =>
+        set((state) => ({ mentorHintRequestNonce: state.mentorHintRequestNonce + 1 })),
 
       toggleDevUnlockAll: () =>
         set((state) => ({ devUnlockAll: !state.devUnlockAll })),
@@ -250,6 +264,8 @@ export const useGameStore = create(
           combo: 0,
           ddaMistakes: 0,
           ideSessions: {},
+          mentorBubble: null,
+          mentorSpeaking: false,
         }),
 
       resetIntro: () =>
@@ -261,6 +277,8 @@ export const useGameStore = create(
           workspaceMode: 'wide',
           combo: 0,
           ddaMistakes: 0,
+          mentorBubble: null,
+          mentorSpeaking: false,
         }),
     }),
     {

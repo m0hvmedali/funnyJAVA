@@ -63,6 +63,8 @@ export default function CoddyJavaIDE({
   const recordIdeAttempt = useGameStore((state) => state.recordIdeAttempt);
   const setIdeHintLevel = useGameStore((state) => state.setIdeHintLevel);
   const resetIdeSession = useGameStore((state) => state.resetIdeSession);
+  const setMentorBubble = useGameStore((state) => state.setMentorBubble);
+  const clearMentorBubble = useGameStore((state) => state.clearMentorBubble);
 
   const exerciseKey = `${activeLevelId}:${activePageId}:${fileName}`;
   const sessionAttempts = useGameStore(
@@ -89,8 +91,9 @@ export default function CoddyJavaIDE({
       requestSeqRef.current += 1;
       abortControllerRef.current?.abort();
       inFlightSignatureRef.current = '';
+      clearMentorBubble();
     };
-  }, [exerciseKey]);
+  }, [exerciseKey, clearMentorBubble]);
 
   const displayName = userName.trim() || 'Developer';
 
@@ -116,6 +119,13 @@ export default function CoddyJavaIDE({
     setAiLoading(true);
     setAiFallback(false);
     setMentorState('thinking');
+    setMentorBubble({
+      loading: true,
+      passed: false,
+      localHint: validatorResult?.mentorHint || '',
+      analysis: null,
+      fallback: false,
+    });
 
     const res = await requestAiMistakeAnalysis(
       {
@@ -142,13 +152,35 @@ export default function CoddyJavaIDE({
     setAiLoading(false);
 
     if (res.ok && res.analysis) {
+      const spokenText = [
+        res.analysis.explanation,
+        res.analysis.hint,
+        res.analysis.encouragement,
+      ]
+        .filter(Boolean)
+        .join(' ');
       setAiAnalysis(res.analysis);
       setAiFallback(false);
       setMentorState(res.analysis.characterEmotion || 'hint');
+      setMentorBubble({
+        loading: false,
+        passed: false,
+        localHint: validatorResult?.mentorHint || '',
+        analysis: res.analysis,
+        spokenText,
+        fallback: false,
+      });
     } else {
       setAiAnalysis(null);
       setAiFallback(true);
       setMentorState('hint');
+      setMentorBubble({
+        loading: false,
+        passed: false,
+        localHint: validatorResult?.mentorHint || '',
+        analysis: null,
+        fallback: true,
+      });
     }
   };
 
@@ -180,6 +212,11 @@ export default function CoddyJavaIDE({
       const nextAttempt = sessionAttempts + 1;
       setMentorState('happy');
       setMonitorStatus('online');
+      setMentorBubble({
+        loading: false,
+        passed: true,
+        successText: successMessage.replaceAll('{userName}', displayName),
+      });
       if (xpAwarded === 0) {
         const earned = nextAttempt === 1 ? 75 : 50;
         addXp(earned);
@@ -218,6 +255,18 @@ export default function CoddyJavaIDE({
     });
   };
 
+  const nextHintHandlerRef = useRef(null);
+
+  useEffect(() => {
+    nextHintHandlerRef.current = handleRequestNextAiHint;
+  });
+
+  useEffect(() => {
+    const onNextHint = () => nextHintHandlerRef.current?.();
+    window.addEventListener('mentor-next-hint', onNextHint);
+    return () => window.removeEventListener('mentor-next-hint', onNextHint);
+  }, []);
+
   const handleClear = () => {
     requestSeqRef.current += 1;
     abortControllerRef.current?.abort();
@@ -229,6 +278,7 @@ export default function CoddyJavaIDE({
     setAiFallback(false);
     setMentorState('idle');
     setMonitorStatus('offline');
+    clearMentorBubble();
   };
 
   const tabs = [

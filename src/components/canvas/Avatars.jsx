@@ -209,8 +209,9 @@ function BlockyUserAvatar({ userPositionRef }) {
   );
 }
 
-function BlockyMentorAvatar({ userPositionRef }) {
+function BlockyMentorAvatar() {
   const mentorState = useGameStore((state) => state.mentorState);
+  const mentorSpeaking = useGameStore((state) => state.mentorSpeaking);
 
   const rootRef = useRef(null);
   const bodyRef = useRef(null);
@@ -227,11 +228,13 @@ function BlockyMentorAvatar({ userPositionRef }) {
     const step = 1 - Math.exp(-8 * delta);
     const { combo, workspaceMode } = useGameStore.getState();
 
-    const userPos = userPositionRef.current;
-    const targetX = userPos.x + 0.85;
-    const targetZ = userPos.z + 0.1;
+    // Independent station for Eng. Mohamed on the side (isolated from Judy's avatar)
+    const targetX = workspaceMode === 'desk' ? 2.15 : 1.55;
+    const targetY = workspaceMode === 'desk' ? 0.35 : 0;
+    const targetZ = workspaceMode === 'desk' ? -0.75 : 0.25;
 
     rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, targetX, step * 0.7);
+    rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, targetY, step * 0.7);
     rootRef.current.position.z = THREE.MathUtils.lerp(rootRef.current.position.z, targetZ, step * 0.7);
 
     const bounce =
@@ -242,10 +245,10 @@ function BlockyMentorAvatar({ userPositionRef }) {
       bodyRef.current.position.y = THREE.MathUtils.lerp(bodyRef.current.position.y, bounce, step);
     }
 
-    const targetRotY = workspaceMode === 'desk' ? Math.PI - 0.35 : Math.PI - 0.5;
+    const targetRotY = workspaceMode === 'desk' ? -0.35 : Math.PI - 0.55;
     rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, step);
 
-    // Stepped discrete head expressions (joyful blocky turns left & right, tilt on hint/thinking)
+    // Stepped discrete head expressions + subtle speaking nod when audio plays
     if (headRef.current) {
       const steppedYaw =
         mentorState === 'thinking'
@@ -253,8 +256,10 @@ function BlockyMentorAvatar({ userPositionRef }) {
           : Math.round(Math.sin(t * 3.2) * 2) * 0.12;
       const targetHeadZ =
         mentorState === 'hint' ? 0.22 : mentorState === 'thinking' ? -0.18 : 0;
+      const targetHeadX = mentorSpeaking ? Math.sin(t * 7.5) * 0.065 : 0;
       headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, steppedYaw, step);
       headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, targetHeadZ, step);
+      headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, targetHeadX, step);
     }
 
     if (leftArmRef.current && rightArmRef.current) {
@@ -264,10 +269,16 @@ function BlockyMentorAvatar({ userPositionRef }) {
           : mentorState === 'thinking'
             ? -0.65
             : 0;
+      const rightGesture =
+        mentorState === 'thinking'
+          ? 0
+          : mentorSpeaking
+            ? -0.28 + Math.sin(t * 5.5) * 0.12
+            : -cheer * 0.5;
       leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, cheer, step);
       rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
         rightArmRef.current.rotation.x,
-        mentorState === 'thinking' ? 0 : -cheer * 0.5,
+        rightGesture,
         step
       );
     }
@@ -379,7 +390,7 @@ export default function Avatars() {
   return (
     <group>
       <BlockyUserAvatar userPositionRef={userPositionRef} />
-      <BlockyMentorAvatar userPositionRef={userPositionRef} />
+      <BlockyMentorAvatar />
     </group>
   );
 }

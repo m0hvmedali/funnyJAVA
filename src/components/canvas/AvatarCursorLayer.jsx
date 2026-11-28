@@ -131,63 +131,6 @@ function CursorVoxelUser({ pointerRef, userPositionRef }) {
   );
 }
 
-function CompanionVoxelMentor({ userPositionRef }) {
-  const mentorState = useGameStore((state) => state.mentorState);
-  const rootRef = useRef(null);
-  const headRef = useRef(null);
-
-  useFrame(({ clock }, delta) => {
-    if (!rootRef.current) return;
-    const t = clock.elapsedTime;
-    const step = 1 - Math.exp(-8 * delta);
-    const userPos = userPositionRef.current;
-
-    const targetX = userPos.x - 0.56;
-    const targetY =
-      userPos.y +
-      0.14 +
-      (mentorState === 'happy' ? Math.abs(Math.sin(t * 6)) * 0.14 : Math.sin(t * 2.2) * 0.03);
-
-    rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, targetX, 0.09);
-    rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, targetY, 0.09);
-
-    if (headRef.current) {
-      const steppedYaw = Math.round(Math.sin(t * 3) * 2) * 0.12;
-      headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, steppedYaw, step);
-      headRef.current.rotation.z = THREE.MathUtils.lerp(
-        headRef.current.rotation.z,
-        mentorState === 'hint' ? 0.22 : 0,
-        step
-      );
-    }
-  });
-
-  return (
-    <group ref={rootRef} position={[-0.6, 0.14, 0]} scale={0.3}>
-      <mesh position={[0, 0.22, 0]}>
-        <boxGeometry args={[0.46, 0.56, 0.26]} />
-        <meshToonMaterial color={palette.mauve} />
-        <Edges threshold={15} color={palette.crust} />
-      </mesh>
-      <group ref={headRef} position={[0, 0.74, 0]}>
-        <mesh>
-          <boxGeometry args={[0.46, 0.46, 0.46]} />
-          <meshToonMaterial color={palette.surface0} />
-          <Edges threshold={15} color={palette.crust} />
-        </mesh>
-        <mesh position={[-0.09, 0.04, 0.235]}>
-          <boxGeometry args={[0.07, 0.07, 0.01]} />
-          <meshBasicMaterial color={palette.yellow} />
-        </mesh>
-        <mesh position={[0.09, 0.04, 0.235]}>
-          <boxGeometry args={[0.07, 0.07, 0.01]} />
-          <meshBasicMaterial color={palette.yellow} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
 export default function AvatarCursorLayer() {
   const reticleRef = useRef(null);
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -220,7 +163,7 @@ export default function AvatarCursorLayer() {
         }}
       />
 
-      {/* Transparent 3D Orthographic Voxel Cursor Canvas */}
+      {/* Transparent 3D Orthographic Voxel Cursor Canvas (Judy only — isolated from Mohamed) */}
       <Canvas
         gl={{ alpha: true, antialias: true }}
         orthographic
@@ -231,7 +174,6 @@ export default function AvatarCursorLayer() {
         <directionalLight position={[3, 5, 6]} intensity={1.4} color={palette.text} />
 
         <CursorVoxelUser pointerRef={pointerRef} userPositionRef={userPositionRef} />
-        <CompanionVoxelMentor userPositionRef={userPositionRef} />
       </Canvas>
     </div>
   );
