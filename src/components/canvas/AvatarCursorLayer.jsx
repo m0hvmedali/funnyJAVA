@@ -5,6 +5,17 @@ import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
 import { palette } from '../../theme/palette';
 
+const JUDY_PINK = {
+  hair: '#C04878',
+  hairBow: '#FF99C8',
+  skin: '#FAD4C0',
+  blush: '#FF85B3',
+  hoodie: '#FF6FA8',
+  pants: '#D9468F',
+  eye: '#3B0A2A',
+  edge: '#2A101E',
+};
+
 function CursorVoxelUser({ pointerRef, userPositionRef }) {
   const userImage = useGameStore((state) => state.userImage);
 
@@ -80,34 +91,49 @@ function CursorVoxelUser({ pointerRef, userPositionRef }) {
     <group ref={rootRef} scale={0.3}>
       <mesh position={[-0.12, -0.25, 0]}>
         <boxGeometry args={[0.2, 0.45, 0.2]} />
-        <meshToonMaterial color={palette.crust} />
-        <Edges threshold={15} color={palette.surface0} />
+        <meshToonMaterial color={JUDY_PINK.pants} />
+        <Edges threshold={15} color={JUDY_PINK.edge} />
       </mesh>
       <mesh position={[0.12, -0.25, 0]}>
         <boxGeometry args={[0.2, 0.45, 0.2]} />
-        <meshToonMaterial color={palette.crust} />
-        <Edges threshold={15} color={palette.surface0} />
+        <meshToonMaterial color={JUDY_PINK.pants} />
+        <Edges threshold={15} color={JUDY_PINK.edge} />
       </mesh>
       <mesh position={[0, 0.22, 0]}>
         <boxGeometry args={[0.46, 0.56, 0.26]} />
-        <meshToonMaterial color={palette.blue} />
-        <Edges threshold={15} color={palette.crust} />
+        <meshToonMaterial color={JUDY_PINK.hoodie} />
+        <Edges threshold={15} color={JUDY_PINK.edge} />
       </mesh>
       <mesh ref={leftArmRef} position={[-0.34, 0.2, 0]}>
         <boxGeometry args={[0.18, 0.48, 0.2]} />
-        <meshToonMaterial color={palette.surface1} />
-        <Edges threshold={15} color={palette.crust} />
+        <meshToonMaterial color={JUDY_PINK.hoodie} />
+        <Edges threshold={15} color={JUDY_PINK.edge} />
       </mesh>
       <mesh ref={rightArmRef} position={[0.34, 0.2, 0]}>
         <boxGeometry args={[0.18, 0.48, 0.2]} />
-        <meshToonMaterial color={palette.surface1} />
-        <Edges threshold={15} color={palette.crust} />
+        <meshToonMaterial color={JUDY_PINK.hoodie} />
+        <Edges threshold={15} color={JUDY_PINK.edge} />
       </mesh>
       <group position={[0, 0.74, 0]}>
         <mesh>
           <boxGeometry args={[0.46, 0.46, 0.46]} />
-          <meshToonMaterial color={palette.surface0} />
-          <Edges threshold={15} color={palette.crust} />
+          <meshToonMaterial color={JUDY_PINK.skin} />
+          <Edges threshold={15} color={JUDY_PINK.edge} />
+        </mesh>
+        <mesh position={[0, 0.2, 0]}>
+          <boxGeometry args={[0.5, 0.14, 0.5]} />
+          <meshToonMaterial color={JUDY_PINK.hair} />
+          <Edges threshold={15} color={JUDY_PINK.edge} />
+        </mesh>
+        <mesh position={[0, -0.02, -0.2]}>
+          <boxGeometry args={[0.5, 0.5, 0.14]} />
+          <meshToonMaterial color={JUDY_PINK.hair} />
+          <Edges threshold={15} color={JUDY_PINK.edge} />
+        </mesh>
+        <mesh position={[0.16, 0.3, 0.08]}>
+          <boxGeometry args={[0.22, 0.09, 0.08]} />
+          <meshToonMaterial color={JUDY_PINK.hairBow} />
+          <Edges threshold={15} color={JUDY_PINK.edge} />
         </mesh>
         {faceTexture ? (
           <mesh position={[0, 0, 0.235]}>
@@ -117,12 +143,20 @@ function CursorVoxelUser({ pointerRef, userPositionRef }) {
         ) : (
           <group position={[0, 0, 0.235]}>
             <mesh position={[-0.09, 0.04, 0]}>
-              <boxGeometry args={[0.07, 0.07, 0.01]} />
-              <meshBasicMaterial color={palette.sky} />
+              <boxGeometry args={[0.07, 0.08, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.eye} />
             </mesh>
             <mesh position={[0.09, 0.04, 0]}>
-              <boxGeometry args={[0.07, 0.07, 0.01]} />
-              <meshBasicMaterial color={palette.sky} />
+              <boxGeometry args={[0.07, 0.08, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.eye} />
+            </mesh>
+            <mesh position={[-0.13, -0.04, 0]}>
+              <boxGeometry args={[0.06, 0.04, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.blush} />
+            </mesh>
+            <mesh position={[0.13, -0.04, 0]}>
+              <boxGeometry args={[0.06, 0.04, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.blush} />
             </mesh>
           </group>
         )}
@@ -156,9 +190,9 @@ export default function AvatarCursorLayer() {
         ref={reticleRef}
         className="pointer-events-none fixed left-0 top-0 h-3.5 w-3.5 border-2"
         style={{
-          backgroundColor: palette.grass,
+          backgroundColor: JUDY_PINK.hoodie,
           borderColor: palette.text,
-          boxShadow: `2px 2px 0px ${palette.crust}`,
+          boxShadow: `2px 2px 0px ${JUDY_PINK.edge}`,
           transform: 'translate3d(-24px, -24px, 0)',
         }}
       />

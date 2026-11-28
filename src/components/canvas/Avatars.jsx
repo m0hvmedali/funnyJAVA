@@ -5,6 +5,19 @@ import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
 import { palette } from '../../theme/palette';
 
+const JUDY_PINK = {
+  hair: '#C04878',
+  hairBow: '#FF99C8',
+  skin: '#FAD4C0',
+  blush: '#FF85B3',
+  hoodie: '#FF6FA8',
+  hoodieLight: '#FFB3D1',
+  pants: '#D9468F',
+  shoes: '#FFE4F0',
+  eye: '#3B0A2A',
+  edge: '#2A101E',
+};
+
 function BlockyUserAvatar({ userPositionRef }) {
   const userImage = useGameStore((state) => state.userImage);
 
@@ -135,52 +148,127 @@ function BlockyUserAvatar({ userPositionRef }) {
   return (
     <group ref={rootRef} position={[-0.55, 0, 0.25]} scale={0.62}>
       <group ref={bodyRef}>
-        {/* Blocky Legs */}
+        {/* Blocky Legs & Pink Sneakers */}
         <group ref={leftLegRef} position={[-0.12, 0.55, 0]}>
-          <mesh position={[0, -0.25, 0]} castShadow>
-            <boxGeometry args={[0.2, 0.5, 0.2]} />
-            <meshToonMaterial color={palette.crust} />
-            <Edges threshold={15} color={palette.surface0} />
+          <mesh position={[0, -0.19, 0]} castShadow>
+            <boxGeometry args={[0.2, 0.38, 0.2]} />
+            <meshToonMaterial color={JUDY_PINK.pants} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[0, -0.44, 0.02]} castShadow>
+            <boxGeometry args={[0.21, 0.12, 0.24]} />
+            <meshToonMaterial color={JUDY_PINK.shoes} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
           </mesh>
         </group>
         <group ref={rightLegRef} position={[0.12, 0.55, 0]}>
-          <mesh position={[0, -0.25, 0]} castShadow>
-            <boxGeometry args={[0.2, 0.5, 0.2]} />
-            <meshToonMaterial color={palette.crust} />
-            <Edges threshold={15} color={palette.surface0} />
+          <mesh position={[0, -0.19, 0]} castShadow>
+            <boxGeometry args={[0.2, 0.38, 0.2]} />
+            <meshToonMaterial color={JUDY_PINK.pants} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[0, -0.44, 0.02]} castShadow>
+            <boxGeometry args={[0.21, 0.12, 0.24]} />
+            <meshToonMaterial color={JUDY_PINK.shoes} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
           </mesh>
         </group>
 
-        {/* Blocky Torso */}
+        {/* Pink Hoodie Torso + Pocket + Hood Collar */}
         <mesh position={[0, 0.85, 0]} castShadow>
           <boxGeometry args={[0.46, 0.58, 0.26]} />
-          <meshToonMaterial color={palette.water} />
-          <Edges threshold={15} color={palette.crust} />
+          <meshToonMaterial color={JUDY_PINK.hoodie} />
+          <Edges threshold={15} color={JUDY_PINK.edge} />
+        </mesh>
+        <mesh position={[0, 0.72, 0.14]} castShadow>
+          <boxGeometry args={[0.3, 0.18, 0.03]} />
+          <meshToonMaterial color={JUDY_PINK.hoodieLight} />
+          <Edges threshold={15} color={JUDY_PINK.edge} />
+        </mesh>
+        <mesh position={[0, 1.12, -0.11]} castShadow>
+          <boxGeometry args={[0.48, 0.14, 0.12]} />
+          <meshToonMaterial color={JUDY_PINK.hoodieLight} />
+          <Edges threshold={15} color={JUDY_PINK.edge} />
         </mesh>
 
-        {/* Blocky Arms */}
+        {/* Blocky Pink Sleeves + Hands */}
         <group ref={leftArmRef} position={[-0.34, 1.05, 0]}>
-          <mesh position={[0, -0.22, 0]} castShadow>
-            <boxGeometry args={[0.18, 0.52, 0.2]} />
-            <meshToonMaterial color={palette.surface1} />
-            <Edges threshold={15} color={palette.crust} />
+          <mesh position={[0, -0.14, 0]} castShadow>
+            <boxGeometry args={[0.18, 0.36, 0.2]} />
+            <meshToonMaterial color={JUDY_PINK.hoodie} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[0, -0.4, 0]} castShadow>
+            <boxGeometry args={[0.16, 0.16, 0.18]} />
+            <meshToonMaterial color={JUDY_PINK.skin} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
           </mesh>
         </group>
         <group ref={rightArmRef} position={[0.34, 1.05, 0]}>
-          <mesh position={[0, -0.22, 0]} castShadow>
-            <boxGeometry args={[0.18, 0.52, 0.2]} />
-            <meshToonMaterial color={palette.surface1} />
-            <Edges threshold={15} color={palette.crust} />
+          <mesh position={[0, -0.14, 0]} castShadow>
+            <boxGeometry args={[0.18, 0.36, 0.2]} />
+            <meshToonMaterial color={JUDY_PINK.hoodie} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[0, -0.4, 0]} castShadow>
+            <boxGeometry args={[0.16, 0.16, 0.18]} />
+            <meshToonMaterial color={JUDY_PINK.skin} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
           </mesh>
         </group>
 
-        {/* Blocky Head */}
+        {/* Blocky Head + Voxel Hair & Pink Bow */}
         <group ref={headRef} position={[0, 1.42, 0]}>
           <mesh castShadow>
             <boxGeometry args={[0.46, 0.46, 0.46]} />
-            <meshToonMaterial color={palette.surface0} />
-            <Edges threshold={15} color={palette.crust} />
+            <meshToonMaterial color={JUDY_PINK.skin} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
           </mesh>
+
+          {/* Voxel Hair Cap, Bangs, Side Locks & Long Back Hair */}
+          <mesh position={[0, 0.2, 0]} castShadow>
+            <boxGeometry args={[0.5, 0.14, 0.5]} />
+            <meshToonMaterial color={JUDY_PINK.hair} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[0, -0.02, -0.2]} castShadow>
+            <boxGeometry args={[0.5, 0.52, 0.14]} />
+            <meshToonMaterial color={JUDY_PINK.hair} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[-0.24, -0.02, -0.02]} castShadow>
+            <boxGeometry args={[0.1, 0.48, 0.36]} />
+            <meshToonMaterial color={JUDY_PINK.hair} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[0.24, -0.02, -0.02]} castShadow>
+            <boxGeometry args={[0.1, 0.48, 0.36]} />
+            <meshToonMaterial color={JUDY_PINK.hair} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+          <mesh position={[0, 0.16, 0.22]} castShadow>
+            <boxGeometry args={[0.46, 0.12, 0.06]} />
+            <meshToonMaterial color={JUDY_PINK.hair} />
+            <Edges threshold={15} color={JUDY_PINK.edge} />
+          </mesh>
+
+          {/* Cute Pink Voxel Hair Bow */}
+          <group position={[0.16, 0.3, 0.08]}>
+            <mesh position={[-0.08, 0, 0]}>
+              <boxGeometry args={[0.11, 0.09, 0.07]} />
+              <meshToonMaterial color={JUDY_PINK.hairBow} />
+              <Edges threshold={15} color={JUDY_PINK.edge} />
+            </mesh>
+            <mesh position={[0.08, 0, 0]}>
+              <boxGeometry args={[0.11, 0.09, 0.07]} />
+              <meshToonMaterial color={JUDY_PINK.hairBow} />
+              <Edges threshold={15} color={JUDY_PINK.edge} />
+            </mesh>
+            <mesh>
+              <boxGeometry args={[0.06, 0.06, 0.09]} />
+              <meshToonMaterial color={JUDY_PINK.hoodie} />
+            </mesh>
+          </group>
 
           {faceTexture ? (
             <mesh position={[0, 0, 0.235]}>
@@ -189,17 +277,33 @@ function BlockyUserAvatar({ userPositionRef }) {
             </mesh>
           ) : (
             <group position={[0, 0, 0.235]}>
-              <mesh position={[-0.09, 0.04, 0]}>
-                <boxGeometry args={[0.07, 0.07, 0.01]} />
-                <meshBasicMaterial color={palette.sky} />
+              <mesh position={[-0.1, 0.03, 0]}>
+                <boxGeometry args={[0.08, 0.09, 0.01]} />
+                <meshBasicMaterial color={JUDY_PINK.eye} />
               </mesh>
-              <mesh position={[0.09, 0.04, 0]}>
-                <boxGeometry args={[0.07, 0.07, 0.01]} />
-                <meshBasicMaterial color={palette.sky} />
+              <mesh position={[0.1, 0.03, 0]}>
+                <boxGeometry args={[0.08, 0.09, 0.01]} />
+                <meshBasicMaterial color={JUDY_PINK.eye} />
               </mesh>
-              <mesh position={[0, -0.08, 0]}>
-                <boxGeometry args={[0.16, 0.04, 0.01]} />
-                <meshBasicMaterial color={palette.green} />
+              <mesh position={[-0.08, 0.05, 0.008]}>
+                <boxGeometry args={[0.03, 0.03, 0.01]} />
+                <meshBasicMaterial color="#FFFFFF" />
+              </mesh>
+              <mesh position={[0.12, 0.05, 0.008]}>
+                <boxGeometry args={[0.03, 0.03, 0.01]} />
+                <meshBasicMaterial color="#FFFFFF" />
+              </mesh>
+              <mesh position={[-0.14, -0.05, 0]}>
+                <boxGeometry args={[0.07, 0.04, 0.01]} />
+                <meshBasicMaterial color={JUDY_PINK.blush} />
+              </mesh>
+              <mesh position={[0.14, -0.05, 0]}>
+                <boxGeometry args={[0.07, 0.04, 0.01]} />
+                <meshBasicMaterial color={JUDY_PINK.blush} />
+              </mesh>
+              <mesh position={[0, -0.09, 0]}>
+                <boxGeometry args={[0.12, 0.04, 0.01]} />
+                <meshBasicMaterial color={JUDY_PINK.pants} />
               </mesh>
             </group>
           )}

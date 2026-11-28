@@ -1,11 +1,11 @@
 /* global Buffer, process */
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const PRIMARY_TTS_MODEL = 'gemini-3.8-flash-tts';
-const FALLBACK_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+const PRIMARY_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+const FALLBACK_TTS_MODEL = 'gemini-3.8-flash-tts';
 const VOICE_NAME = 'Algieba';
 const MAX_TEXT_CHARS = 1500;
-const REQUEST_TIMEOUT_MS = 20000;
+const REQUEST_TIMEOUT_MS = 14000;
 
 function parseBody(rawBody) {
   if (rawBody && typeof rawBody === 'object') return rawBody;
@@ -85,7 +85,7 @@ function isRawPcmAudio(mimeType) {
 
 async function callGeminiTts({ model, text, apiKey, signal }) {
   const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
-  const promptText = `Speak in a warm, patient, natural Egyptian Arabic (ar-EG) male programming mentor voice at a moderate, conversational pace. Read ONLY the exact text inside the quotes verbatim without adding, translating, or changing any word: "${text}"`;
+  const promptText = `Speak in an upbeat, lively, warm, affectionate Egyptian Arabic (ar-EG) male voice with cheerful energy and expressive charm. Read ONLY the exact text inside the quotes verbatim without adding, translating, or changing any word: "${text}"`;
 
   const response = await fetch(url, {
     method: 'POST',
