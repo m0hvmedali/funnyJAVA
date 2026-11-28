@@ -1,7 +1,7 @@
 /* global process */
 
-const OLLAMA_CHAT_URL = 'https://ollama.com/api/chat';
-const DEFAULT_MODEL = 'gemma4:31b';
+const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 const REQUEST_TIMEOUT_MS = 15000;
 
 function parseBody(rawBody) {
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed. Use POST.' });
   }
 
-  const apiKey = process.env.OLLAMA_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey || !apiKey.trim()) {
     return res.status(500).json({
       ok: false,
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const model = (process.env.OLLAMA_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+  const model = (process.env.GROQ_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
   const validatorSummary =
     body.validatorResult && typeof body.validatorResult === 'object'
       ? JSON.stringify({
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(OLLAMA_CHAT_URL, {
+    const response = await fetch(GROQ_CHAT_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -78,7 +78,7 @@ export default async function handler(req, res) {
     }
 
     const data = await response.json().catch(() => null);
-    const content = data?.message?.content;
+    const content = data?.choices?.[0]?.message?.content;
     if (typeof content !== 'string' || !content.trim()) {
       return res.status(502).json({
         ok: false,
