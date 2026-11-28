@@ -3,7 +3,7 @@ export const scene2Data = {
     id: '#001-P2',
     clientName: 'مدام هناء',
     budget: '$500',
-    title: 'الدرس 2: الريسيت المخبّط (print & Escape Sequences)',
+    title: 'Lesson 2: print & Escape Sequences',
   },
   introDialogues: [
     {
@@ -11,20 +11,20 @@ export const scene2Data = {
       name: 'مدام هناء',
       mentorState: 'idle',
       monitorStatus: 'error',
-      text: 'إلحقيني يا بشمهندسة {userName}! جربت أطبع أول ريسيت للزبون، لقيت اسم الكافيه والسعر والطلب كلهم لازقين في بعض في سطر واحد! كده الزباين هتفتكر إن الطابعة بايظة!',
+      text: 'بصي يا {userName}، جربت أطبع أول فاتورة للزبون ولقيت اسم الكافيه والسعر والطلب كلهم لازقين في بعض في سطر واحد.',
     },
     {
       speaker: 'mohamed',
       name: 'Eng. Mohamed',
       mentorState: 'idle',
       monitorStatus: 'offline',
-      text: 'اهدي يا مدام هناء، المشكلة دي تتحل في دقايق! بصي يا بشمهندسة {userName}.. الطباعة في جافا عاملة زي مؤشر القلم على الورقة؛ النهارده هنتعلم إزاي نتحكم في القلم ده بالمللي، إمتى يكمل في نفس السطر وإمتى ينزل سطر جديد، وهنتعلم 7 رموز سحرية بتنسّق أي فاتورة في ثانية!',
+      text: 'دي حاجة سهلة يا مدام هناء. بصي يا {userName}، الطباعة في Java شبه مؤشر الكتابة على الورق؛ النهارده هنتعلم إزاي نتحكم إمتى نكمل في نفس السطر وإمتى ننزل سطر جديد، وكمان رموز التنسيق (Escape Sequences).',
     },
   ],
   notesData: {
-    title: 'تنسيق الفاتورة: print() و println() ورموز الهروب',
+    title: 'Formatting Output: print() & Escape Sequences',
     subtitle:
-      'تخيلي إن الشاشة ورقة والكمبيوتر ماسك قلم بيكتب عليها.. شوفي إزاي نتحكم في حركة القلم يا بشمهندسة {userName}.',
+      'تخيلي الشاشة ورقة والكمبيوتر بيكتب عليها، شوفي إزاي نتحكم في حركة المؤشر يا {userName}.',
     referenceFileName: 'ReceiptDemo.java',
     referenceCode: `public class ReceiptDemo {
     public static void main(String[] args) {
@@ -111,12 +111,12 @@ export const scene2Data = {
     ],
   },
   stage1Ghost: {
-    title: 'المرحلة 1: الكتابة الشبحية (ReceiptTest.java)',
+    title: 'Stage 1: Typing Practice (ReceiptTest.java)',
     instruction:
-      'جربي تكتبي تجربة print و println ورموز الهروب على الخط الشفاف يا بشمهندسة {userName}.',
+      'جربي تكتبي أمثلة print و println ورموز الهروب يا {userName}.',
     guidelines: [
-      'لاحظي إزاي print بتخلي الكلام يكمل في نفس السطر و println بتنزل سطر.',
-      'اضغطي Enter في نهاية كل سطر لتخطي المسافات تلقائياً.',
+      'لاحظي إزاي print بتكمل في نفس السطر و println بتنزل سطر جديد.',
+      'اضغطي Enter في نهاية كل سطر عشان يتخطى المسافات تلقائي.',
     ],
     targetCode: `public class ReceiptTest {
     public static void main(String[] args) {
@@ -126,8 +126,8 @@ export const scene2Data = {
         System.out.println("Coffee\\t50\\nTea\\t25");
     }
 }`,
-    successMessage: 'عاش يا بشمهندسة {userName}! إيدك بقت متعودة على \\t و \\n (+30 XP)!',
-    nextButtonLabel: 'الانتقال للمرحلة 2',
+    successMessage: 'تمام يا {userName}، كده اتعودتي على \\t و \\n (+30 XP).',
+    nextButtonLabel: 'الخطوة اللي بعدها',
   },
   stage2Fill: {
     title: 'المرحلة 2: إكمال الكلمات السحرية (MenuFormat.java)',
@@ -220,11 +220,11 @@ export const scene2Data = {
   },
   stage4Boss: {
     fileName: 'Receipt.java',
-    title: 'المرحلة 4 (Boss Fight): تسليم الريسيت المنسق لمدام هناء',
+    title: 'Boss Challenge: Receipt.java',
     guidelines: [
-      'اكتبي برنامج Receipt.java كامل من الصفر في المحرر الفاضي.',
+      'اكتبي برنامج Receipt.java كامل من الأول في المحرر.',
       'السطر 1: === "Hana Cafe" === (باستخدام \\" لطباعة علامات التنصيص).',
-      'السطر 2: سطر فاضي شيك باستخدام System.out.println();.',
+      'السطر 2: سطر فاضي باستخدام System.out.println();.',
       'السطر 3: Item\\tPrice (باستخدام \\t).',
       'السطر 4: Coffee\\t50 (باستخدام \\t).',
     ],
@@ -237,19 +237,19 @@ export const scene2Data = {
       'السطرين التانيين: System.out.println("Item\\tPrice"); و System.out.println("Coffee\\t50");.',
     ],
     successMessage:
-      'الله ينور يا بشمهندسة {userName}! الريسيت طلع مسطرة ومنظم 100% (+100 XP)!',
-    nextButtonLabel: 'تسليم الريسيت لمدام هناء',
+      'عاش يا {userName}، الفاتورة طلعت مظبوطة ومنسقة (+100 XP).',
+    nextButtonLabel: 'تسليم الكود',
   },
   outroDialogues: [
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'واو! إيه الجمال ده يا بشمهندسة {userName}؟ الفاتورة طلعت منظمة وتفتح النفس، والأسعار قصاد الأصناف بالمسطرة!',
+      text: 'الفاتورة طلعت مرتبة جداً يا {userName}، والأسعار قصاد كل صنف مظبوطة.',
     },
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'بس استني ثانية.. أول ما فتحت ملفات المبرمج القديم عشان نكمل باقي الكاشير لقيت السيستم رافض يشتغل ومطلّع أخطاء بسبب أسماء غريبة وممنوعة زي 49ers و side-swipe! الحقيني في الدرس التالت بسرعة!',
+      text: 'بس أول ما فتحت ملفات المبرمج القديم لقيت السيستم مطلع أخطاء بسبب أسماء غريبة زي 49ers و side-swipe. خلينا نشوف المشكلة دي في الدرس التالت.',
     },
   ],
   knowledgeChecklist: [

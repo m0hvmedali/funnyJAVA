@@ -283,7 +283,7 @@ export default function CoddyJavaIDE({
 
   const tabs = [
     { id: 'tests', label: 'Test Cases' },
-    { id: 'mentor', label: aiLoading ? 'Eng. Mohamed ⏳' : 'Eng. Mohamed' },
+    { id: 'mentor', label: aiLoading ? 'Eng. Mohamed (...)' : 'Eng. Mohamed' },
     { id: 'hints', label: `Hints (${revealedHints}/${hints.length})` },
   ];
 
@@ -318,7 +318,7 @@ export default function CoddyJavaIDE({
             onClick={handleRun}
             className="mc-btn mc-btn-grass cursor-pointer px-4 py-1 font-mono text-xs"
           >
-            Run Code ▶
+            Run Code
           </button>
         </div>
       </div>
@@ -506,7 +506,7 @@ export default function CoddyJavaIDE({
             <div className="space-y-2.5">
               {runResult === null ? (
                 <p className="text-xs leading-relaxed" style={{ color: palette.subtext }}>
-                  Eng. Mohamed متابع معاكي بصمت.. اكتبي الكود واضغطي Run Code ▶ لما تجهزي.
+                  اكتبي الكود واضغطي Run Code لما تخلصي.
                 </p>
               ) : runResult.passed ? (
                 <div
@@ -532,7 +532,7 @@ export default function CoddyJavaIDE({
                     }}
                   >
                     <div className="mb-1 flex items-center justify-between gap-2">
-                      <span className="font-bold">فحص المحرر المحلي (Validator):</span>
+                      <span className="font-bold">Validator Feedback</span>
                       {runResult.errorType && (
                         <span
                           dir="ltr"
@@ -555,9 +555,9 @@ export default function CoddyJavaIDE({
                         color: palette.sky,
                       }}
                     >
-                      <span className="font-bold">Eng. Mohamed بيفكر في شرح الخطأ... ⏳</span>
+                      <span className="font-bold">Eng. Mohamed بيراجع الكود... </span>
                       <span className="mr-1 text-[11px]" style={{ color: palette.subtext }}>
-                        تقدري تكملي تعديل الكود عادي في نفس الوقت.
+                        تقدري تكملي تعديل عادي.
                       </span>
                     </div>
                   )}
@@ -570,13 +570,13 @@ export default function CoddyJavaIDE({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold" style={{ color: palette.sky }}>
-                          شرح Eng. Mohamed (AI):
+                          Eng. Mohamed (AI Mentor)
                         </span>
                         <span
                           className="mc-badge px-2 py-0.5 font-mono text-[10px] font-bold"
                           style={{ backgroundColor: palette.crust, color: palette.yellow }}
                         >
-                          تلميح مستوى {aiAnalysis.hintLevel}/3
+                          Hint {aiAnalysis.hintLevel}/3
                         </span>
                       </div>
 
@@ -588,7 +588,7 @@ export default function CoddyJavaIDE({
                         className="mc-slot p-2.5"
                         style={{ borderColor: palette.yellow, color: palette.yellow }}
                       >
-                        <span className="font-bold">التلميح: </span>
+                        <span className="font-bold">تلميح: </span>
                         <span className="break-words">{aiAnalysis.hint}</span>
                       </div>
 
@@ -603,7 +603,7 @@ export default function CoddyJavaIDE({
                             onClick={handleRequestNextAiHint}
                             className="mc-btn mc-btn-gold cursor-pointer px-3 py-1 text-[11px]"
                           >
-                            تلميح أوضح (مستوى {aiAnalysis.hintLevel + 1}/3)
+                            تلميح أوضح (Level {aiAnalysis.hintLevel + 1}/3)
                           </button>
                         )}
                       </div>
@@ -613,7 +613,7 @@ export default function CoddyJavaIDE({
                   {/* Safe Fallback Notice if AI Failed/Timed Out */}
                   {!aiLoading && aiFallback && !aiAnalysis && (
                     <p className="text-[11px]" style={{ color: palette.subtext }}>
-                      المساعد الذكي غير متاح حالياً — توجيه المحرر المحلي فوق يكفيكِ لتصحيح الخطأ.
+                      المساعد الذكي مش متاح دلوقتي — ملاحظة المحقق فوق هتساعدك تحليها.
                     </p>
                   )}
                 </>
@@ -625,7 +625,7 @@ export default function CoddyJavaIDE({
             <div className="space-y-2.5">
               {revealedHints === 0 ? (
                 <p className="text-xs" style={{ color: palette.subtext }}>
-                  التلميحات مخفية عشان تعتمدي على نفسك الأول. لو احتجتي مساعدة اضغطي الزر تحت.
+                  التلميحات مخفية عشان تجربي الأول. لو احتجتي مساعدة اضغطي الزر تحت.
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -638,7 +638,7 @@ export default function CoddyJavaIDE({
                         color: palette.yellow,
                       }}
                     >
-                      <span className="font-bold">تلميح {idx + 1}: </span>
+                      <span className="font-bold">Hint {idx + 1}: </span>
                       <span className="break-words">{hint}</span>
                     </div>
                   ))}
@@ -651,7 +651,7 @@ export default function CoddyJavaIDE({
                   onClick={() => setRevealedHints((prev) => prev + 1)}
                   className="mc-btn mc-btn-gold cursor-pointer px-3.5 py-1.5 text-xs"
                 >
-                  اكشفي التلميح التالي ({revealedHints + 1}/{hints.length})
+                  عرض التلميح التالي ({revealedHints + 1}/{hints.length})
                 </button>
               )}
             </div>

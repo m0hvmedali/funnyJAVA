@@ -141,7 +141,7 @@ export default function Page01_EngineStart() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 1 من 4 — كتابة شبحية"
+            badge="Stage 1/4 — Typing"
             title={scene1Data.stage1Ghost.title}
             guidelines={scene1Data.stage1Ghost.guidelines}
           />
@@ -170,7 +170,7 @@ export default function Page01_EngineStart() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 2 من 4 — إكمال الكلمات"
+            badge="Stage 2/4 — Fill Blanks"
             title={scene1Data.stage2Fill.title}
             guidelines={scene1Data.stage2Fill.guidelines}
           />
@@ -199,7 +199,7 @@ export default function Page01_EngineStart() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 3 من 4 — صيد الأخطاء"
+            badge="Stage 3/4 — Bug Fix"
             title={scene1Data.stage3BugSmash.title}
             guidelines={scene1Data.stage3BugSmash.guidelines}
           />
@@ -228,7 +228,7 @@ export default function Page01_EngineStart() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 4 من 4 — Boss Fight"
+            badge="Stage 4/4 — Boss Challenge"
             title={scene1Data.stage4Boss.title}
             guidelines={scene1Data.stage4Boss.guidelines}
           />

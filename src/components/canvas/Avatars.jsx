@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
@@ -19,8 +19,6 @@ const JUDY_PINK = {
 };
 
 function BlockyUserAvatar({ userPositionRef }) {
-  const userImage = useGameStore((state) => state.userImage);
-
   const rootRef = useRef(null);
   const bodyRef = useRef(null);
   const headRef = useRef(null);
@@ -28,48 +26,20 @@ function BlockyUserAvatar({ userPositionRef }) {
   const rightArmRef = useRef(null);
   const leftLegRef = useRef(null);
   const rightLegRef = useRef(null);
-  const [textureEntry, setTextureEntry] = useState(null);
-
-  useEffect(() => {
-    if (!userImage) return;
-
-    let active = true;
-    let loadedTexture = null;
-    const loader = new THREE.TextureLoader();
-
-    loader.load(userImage, (texture) => {
-      if (!active) {
-        texture.dispose();
-        return;
-      }
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.needsUpdate = true;
-      loadedTexture = texture;
-      setTextureEntry({ url: userImage, texture });
-    });
-
-    return () => {
-      active = false;
-      if (loadedTexture) {
-        loadedTexture.dispose();
-      }
-    };
-  }, [userImage]);
-
-  const faceTexture =
-    userImage && textureEntry?.url === userImage ? textureEntry.texture : null;
 
   useFrame((state, delta) => {
     if (!rootRef.current) return;
 
     const t = state.clock.elapsedTime;
     const step = 1 - Math.exp(-8 * delta);
-    const { lastKeystrokeTime, workspaceMode } = useGameStore.getState();
+    const { lastKeystrokeTime, workspaceMode, viewMode, mapComputerOpen } =
+      useGameStore.getState();
     const isTyping = Date.now() - lastKeystrokeTime < 450;
+    const isAtDesk = workspaceMode === 'desk' || (viewMode === 'map' && !mapComputerOpen);
 
-    // Move toward cashier counter when typing or in desk mode
-    const targetX = isTyping || workspaceMode === 'desk' ? -0.25 : -0.55;
-    const targetZ = isTyping || workspaceMode === 'desk' ? -0.35 : 0.25;
+    // Position Judy cleanly at the desk chair when on studio map or in desk mode
+    const targetX = isAtDesk ? -0.65 : isTyping ? -0.25 : -0.55;
+    const targetZ = isAtDesk ? -0.45 : isTyping ? -0.35 : 0.25;
 
     const dx = targetX - rootRef.current.position.x;
     const dz = targetZ - rootRef.current.position.z;
@@ -270,43 +240,36 @@ function BlockyUserAvatar({ userPositionRef }) {
             </mesh>
           </group>
 
-          {faceTexture ? (
-            <mesh position={[0, 0, 0.235]}>
-              <planeGeometry args={[0.38, 0.38]} />
-              <meshBasicMaterial map={faceTexture} toneMapped={false} />
+          <group position={[0, 0, 0.235]}>
+            <mesh position={[-0.1, 0.03, 0]}>
+              <boxGeometry args={[0.08, 0.09, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.eye} />
             </mesh>
-          ) : (
-            <group position={[0, 0, 0.235]}>
-              <mesh position={[-0.1, 0.03, 0]}>
-                <boxGeometry args={[0.08, 0.09, 0.01]} />
-                <meshBasicMaterial color={JUDY_PINK.eye} />
-              </mesh>
-              <mesh position={[0.1, 0.03, 0]}>
-                <boxGeometry args={[0.08, 0.09, 0.01]} />
-                <meshBasicMaterial color={JUDY_PINK.eye} />
-              </mesh>
-              <mesh position={[-0.08, 0.05, 0.008]}>
-                <boxGeometry args={[0.03, 0.03, 0.01]} />
-                <meshBasicMaterial color="#FFFFFF" />
-              </mesh>
-              <mesh position={[0.12, 0.05, 0.008]}>
-                <boxGeometry args={[0.03, 0.03, 0.01]} />
-                <meshBasicMaterial color="#FFFFFF" />
-              </mesh>
-              <mesh position={[-0.14, -0.05, 0]}>
-                <boxGeometry args={[0.07, 0.04, 0.01]} />
-                <meshBasicMaterial color={JUDY_PINK.blush} />
-              </mesh>
-              <mesh position={[0.14, -0.05, 0]}>
-                <boxGeometry args={[0.07, 0.04, 0.01]} />
-                <meshBasicMaterial color={JUDY_PINK.blush} />
-              </mesh>
-              <mesh position={[0, -0.09, 0]}>
-                <boxGeometry args={[0.12, 0.04, 0.01]} />
-                <meshBasicMaterial color={JUDY_PINK.pants} />
-              </mesh>
-            </group>
-          )}
+            <mesh position={[0.1, 0.03, 0]}>
+              <boxGeometry args={[0.08, 0.09, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.eye} />
+            </mesh>
+            <mesh position={[-0.08, 0.05, 0.008]}>
+              <boxGeometry args={[0.03, 0.03, 0.01]} />
+              <meshBasicMaterial color="#FFFFFF" />
+            </mesh>
+            <mesh position={[0.12, 0.05, 0.008]}>
+              <boxGeometry args={[0.03, 0.03, 0.01]} />
+              <meshBasicMaterial color="#FFFFFF" />
+            </mesh>
+            <mesh position={[-0.14, -0.05, 0]}>
+              <boxGeometry args={[0.07, 0.04, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.blush} />
+            </mesh>
+            <mesh position={[0.14, -0.05, 0]}>
+              <boxGeometry args={[0.07, 0.04, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.blush} />
+            </mesh>
+            <mesh position={[0, -0.09, 0]}>
+              <boxGeometry args={[0.12, 0.04, 0.01]} />
+              <meshBasicMaterial color={JUDY_PINK.pants} />
+            </mesh>
+          </group>
         </group>
       </group>
     </group>
@@ -330,12 +293,13 @@ function BlockyMentorAvatar() {
 
     const t = state.clock.elapsedTime;
     const step = 1 - Math.exp(-8 * delta);
-    const { combo, workspaceMode } = useGameStore.getState();
+    const { combo, workspaceMode, viewMode, mapComputerOpen } = useGameStore.getState();
+    const isStudioMapView = viewMode === 'map' && !mapComputerOpen;
 
-    // Independent station for Eng. Mohamed on the side (isolated from Judy's avatar)
-    const targetX = workspaceMode === 'desk' ? 2.15 : 1.55;
+    // Independent station for Eng. Mohamed at the desk (or on the side in desk mode)
+    const targetX = isStudioMapView ? 1.05 : workspaceMode === 'desk' ? 2.15 : 1.55;
     const targetY = workspaceMode === 'desk' ? 0.35 : 0;
-    const targetZ = workspaceMode === 'desk' ? -0.75 : 0.25;
+    const targetZ = isStudioMapView ? -0.38 : workspaceMode === 'desk' ? -0.75 : 0.25;
 
     rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, targetX, step * 0.7);
     rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, targetY, step * 0.7);
@@ -349,7 +313,11 @@ function BlockyMentorAvatar() {
       bodyRef.current.position.y = THREE.MathUtils.lerp(bodyRef.current.position.y, bounce, step);
     }
 
-    const targetRotY = workspaceMode === 'desk' ? -0.35 : Math.PI - 0.55;
+    const targetRotY = isStudioMapView
+      ? Math.PI - 0.3
+      : workspaceMode === 'desk'
+        ? -0.35
+        : Math.PI - 0.55;
     rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, step);
 
     // Stepped discrete head expressions + subtle speaking nod when audio plays

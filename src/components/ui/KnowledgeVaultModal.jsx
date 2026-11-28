@@ -52,10 +52,10 @@ export default function KnowledgeVaultModal() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold sm:text-xl" style={{ color: palette.text }}>
-              صندوق المعرفة الدائم 🧠
+              Knowledge Vault
             </h2>
             <p className="mt-0.5 text-xs sm:text-sm" style={{ color: palette.subtext }}>
-              إجمالي المهارات والمعلومات المكتسبة: {knowledgeVault.length}
+              Saved Concepts: {knowledgeVault.length}
             </p>
           </div>
 
@@ -64,7 +64,7 @@ export default function KnowledgeVaultModal() {
             onClick={() => setVaultOpen(false)}
             className="mc-btn mc-btn-stone cursor-pointer px-3.5 py-1.5 text-xs"
           >
-            إغلاق ✕
+            إغلاق
           </button>
         </div>
 
@@ -73,7 +73,7 @@ export default function KnowledgeVaultModal() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ابحثي في المعلومات اللي اتعلمتيها (مثلاً: println أو class)..."
+          placeholder="ابحثي في المفاهيم (مثلاً: println أو class)..."
           className="mc-input mb-4 w-full px-4 py-2.5 text-xs sm:text-sm"
         />
 
@@ -82,21 +82,21 @@ export default function KnowledgeVaultModal() {
           {knowledgeVault.length === 0 ? (
             <div className="mc-slot p-8 text-center">
               <p className="text-sm font-bold" style={{ color: palette.text }}>
-                بنك المعرفة لسه فاضي دلوقتي!
+                Knowledge Vault is Empty
               </p>
               <p className="mt-1 text-xs" style={{ color: palette.subtext }}>
-                كمّلي الدرس الأول وأكدي فهمك في النهاية عشان تتسجل أول كنوزك هنا للأبد.
+                كمّلي أول درس واحفظي المفاهيم في النهاية عشان تظهر هنا.
               </p>
             </div>
           ) : groupedByLesson.length === 0 ? (
             <p className="py-6 text-center text-sm" style={{ color: palette.subtext }}>
-              مفيش نتائج مطابقة لبحثك "{query}".
+              مفيش نتائج مطابقة لـ "{query}".
             </p>
           ) : (
             groupedByLesson.map((group) => (
               <section key={group.pageId} className="space-y-2.5">
                 <h3 className="text-xs font-bold sm:text-sm" style={{ color: palette.yellow }}>
-                  الدرس {group.pageId}: {group.pageTitle}
+                  Lesson {group.pageId}: {group.pageTitle}
                 </h3>
 
                 <div className="grid gap-2.5 sm:grid-cols-2">

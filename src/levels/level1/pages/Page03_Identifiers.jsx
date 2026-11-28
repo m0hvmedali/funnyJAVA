@@ -63,10 +63,10 @@ export default function Page03_Identifiers() {
             <div className="space-y-4 overflow-y-auto">
               <div>
                 <h3 className="text-base font-bold sm:text-lg" style={{ color: palette.text }}>
-                  جدول المقارنة السريع: Legal ✅ مقابل Illegal ❌
+                  Legal vs Illegal Identifiers
                 </h3>
                 <p className="mt-1 text-xs" style={{ color: palette.subtext }}>
-                  شوفي الفرق بين الأسماء القانونية والأسماء الممنوعة في جافا.
+                  الفرق بين الأسماء المسموحة والأسماء الممنوعة في Java.
                 </p>
               </div>
 
@@ -81,9 +81,9 @@ export default function Page03_Identifiers() {
                         color: palette.subtext,
                       }}
                     >
-                      <th className="px-3 py-2.5">مسموح ✅ (Legal)</th>
-                      <th className="px-3 py-2.5">ممنوع ❌ (Illegal)</th>
-                      <th className="px-3 py-2.5">السبب</th>
+                      <th className="px-3 py-2.5">Legal (مسموح)</th>
+                      <th className="px-3 py-2.5">Illegal (ممنوع)</th>
+                      <th className="px-3 py-2.5">Reason</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -122,7 +122,7 @@ export default function Page03_Identifiers() {
               style={{ borderColor: palette.crust }}
             >
               <p className="text-xs" style={{ color: palette.subtext }}>
-                فهمتي الـ 4 قوانين؟ يلا نفرز أسماء المبرمج الهربان!
+                فهمتي القواعد؟ يلا نفرز أسماء المبرمج القديم.
               </p>
               <button
                 type="button"
@@ -143,7 +143,7 @@ export default function Page03_Identifiers() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 1 من 4 — لعبة الفرز"
+            badge="Stage 1/4 — Identifier Sorter"
             title={scene3Data.stage1Sorter.title}
             guidelines={scene3Data.stage1Sorter.guidelines}
           />
@@ -169,7 +169,7 @@ export default function Page03_Identifiers() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 2 من 4 — كتابة شبحية"
+            badge="Stage 2/4 — Typing"
             title={scene3Data.stage2Ghost.title}
             guidelines={scene3Data.stage2Ghost.guidelines}
           />
@@ -198,7 +198,7 @@ export default function Page03_Identifiers() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 3 من 4 — صيد الأخطاء"
+            badge="Stage 3/4 — Bug Fix"
             title={scene3Data.stage3BugSmash.title}
             guidelines={scene3Data.stage3BugSmash.guidelines}
           />
@@ -227,7 +227,7 @@ export default function Page03_Identifiers() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 4 من 4 — Boss Fight"
+            badge="Stage 4/4 — Boss Challenge"
             title={scene3Data.stage4Boss.title}
             guidelines={scene3Data.stage4Boss.guidelines}
           />

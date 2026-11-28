@@ -52,7 +52,7 @@ export default function Page06_Operators() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="لعبة الكاندي السحرية"
+            badge="Candy Math Lab"
             title="الحساب البسيط في جافا"
             guidelines={[
               'الجمع + والطرح - زي الحساب العادي بالظبط.',
@@ -83,7 +83,7 @@ export default function Page06_Operators() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="التحدي العملي — Boss Fight"
+            badge="Boss Challenge"
             title={scene6Data.bossTask.title}
             guidelines={scene6Data.bossTask.guidelines}
           />

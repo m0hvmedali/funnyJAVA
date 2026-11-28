@@ -11,27 +11,27 @@ import {
 const BOX_SLOTS = [
   {
     type: 'String',
-    label: '💄 كلام بين " "',
+    label: 'كلام بين " "',
     color: palette.mauve,
   },
   {
     type: 'int',
-    label: '🖌️ رقم صحيح',
+    label: 'رقم صحيح',
     color: palette.blue,
   },
   {
     type: 'double',
-    label: '🧴 رقم بكسور .',
+    label: 'رقم بكسور .',
     color: palette.sky,
   },
   {
     type: 'char',
-    label: "🏷️ حرف واحد ' '",
+    label: "حرف واحد ' '",
     color: palette.yellow,
   },
   {
     type: 'boolean',
-    label: '💧 صح أو غلط',
+    label: 'صح أو غلط',
     color: palette.green,
   },
 ];
@@ -39,63 +39,63 @@ const BOX_SLOTS = [
 const ROUND1_ITEMS = [
   {
     id: 'm1',
-    icon: '💄',
+    icon: '',
     label: 'درجة ليب ستيك: "Rose"',
     targetType: 'String',
     varName: 'lipstick',
     value: '"Rose"',
     codeLine: 'String lipstick = "Rose";',
-    hint: 'ده كلام بين تنصيص، مكانه String!',
+    hint: 'ده نص بين علامتي تنصيص، مكانه String.',
   },
   {
     id: 'm2',
-    icon: '🖌️',
+    icon: '',
     label: 'عدد البروش: 5',
     targetType: 'int',
     varName: 'brushes',
     value: '5',
     codeLine: 'int brushes = 5;',
-    hint: '5 رقم صحيح بدون كسور، اختاري int!',
+    hint: '5 رقم صحيح من غير كسور، اختاري int.',
   },
   {
     id: 'm3',
-    icon: '🧴',
+    icon: '',
     label: 'سعر الفاونديشن: 199.5',
     targetType: 'double',
     varName: 'price',
     value: '199.5',
     codeLine: 'double price = 199.5;',
-    hint: 'الرقم فيه كسر عشري، مكانه double!',
+    hint: 'الرقم فيه كسر عشري، مكانه double.',
   },
   {
     id: 'm4',
-    icon: '🏷️',
+    icon: '',
     label: "مقاس الشنطة: 'M'",
     targetType: 'char',
     varName: 'size',
     value: "'M'",
     codeLine: "char size = 'M';",
-    hint: "حرف واحد بين ' ' مكانه char!",
+    hint: "حرف واحد بين ' ' مكانه char.",
   },
   {
     id: 'm5',
-    icon: '💧',
+    icon: '',
     label: 'ضد المية؟: true',
     targetType: 'boolean',
     varName: 'waterproof',
     value: 'true',
     codeLine: 'boolean waterproof = true;',
-    hint: 'true صح أو غلط بدون تنصيص boolean!',
+    hint: 'true قيمة منطقية بدون تنصيص، مكانها boolean.',
   },
   {
     id: 'm6',
-    icon: '💄',
-    label: 'فخ ممتع: كود درجة ليب ستيك "99"',
+    icon: '',
+    label: 'كود درجة ليب ستيك: "99"',
     targetType: 'String',
     varName: 'code',
     value: '"99"',
     codeLine: 'String code = "99";',
-    hint: 'حواليه علامات تنصيص " " يبقى String!',
+    hint: 'طالما فيه علامات تنصيص " " يبقى String.',
   },
 ];
 
@@ -241,7 +241,7 @@ export default function MakeupBoxGame({ onComplete }) {
       setRound('done');
       setFeedback({
         type: 'success',
-        text: 'مظبوط! الغطاء اتفتح 🔓 وطلع اللون Red (+70 XP)!',
+        text: 'مظبوط، الغطاء اتفتح وطلع اللون Red (+70 XP).',
       });
     } else {
       playKeyError();
@@ -281,7 +281,7 @@ export default function MakeupBoxGame({ onComplete }) {
         {/* 3-Round Step Indicator */}
         <div className="mc-panel flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs font-bold">
           <span style={{ color: round === 1 ? palette.yellow : palette.grass }}>
-            1. رصّي البوكس {round !== 1 ? '✓' : `(${itemIdx}/${ROUND1_ITEMS.length})`}
+            1. Sort Types {round !== 1 ? '✓' : `(${itemIdx}/${ROUND1_ITEMS.length})`}
           </span>
           <span style={{ color: palette.stone }}>|</span>
           <span
@@ -294,7 +294,7 @@ export default function MakeupBoxGame({ onComplete }) {
                     : palette.subtext,
             }}
           >
-            2. غيّري اللوك {round === 3 || isDone ? '✓' : ''}
+            2. Update Value {round === 3 || isDone ? '✓' : ''}
           </span>
           <span style={{ color: palette.stone }}>|</span>
           <span
@@ -302,7 +302,7 @@ export default function MakeupBoxGame({ onComplete }) {
               color: round === 3 ? palette.yellow : isDone ? palette.grass : palette.subtext,
             }}
           >
-            3. افتحي الخانة {isDone ? '✓' : ''}
+            3. Print Value {isDone ? '✓' : ''}
           </span>
         </div>
 
@@ -310,10 +310,10 @@ export default function MakeupBoxGame({ onComplete }) {
         {round === 1 && currentItem && (
           <div className="mc-panel-wood p-4 text-center">
             <p className="text-xs font-semibold" style={{ color: palette.subtext }}>
-              رصّي القطعة دي في الخانة الصح جوه بوكس الميكب:
+              رصّي القطعة دي في الخانة الصح:
             </p>
             <p className="mt-1.5 text-base font-extrabold sm:text-lg" style={{ color: palette.text }}>
-              {currentItem.icon} {currentItem.label}
+              {currentItem.label}
             </p>
           </div>
         )}
@@ -327,7 +327,7 @@ export default function MakeupBoxGame({ onComplete }) {
             }}
           >
             <p className="text-xs font-bold sm:text-sm" style={{ color: palette.yellow }}>
-              قررتي تغيّري درجة الليب ستيك من "Rose" لـ "Red"! اضغطي على خانة lipstick (String) واختاري اللون الجديد.
+              عايزين نغيّر درجة الليب ستيك من "Rose" لـ "Red". اضغطي على خانة lipstick (String) واختاري اللون الجديد.
             </p>
             {isLipstickOpen && !lipstickSwapped && (
               <button
@@ -335,7 +335,7 @@ export default function MakeupBoxGame({ onComplete }) {
                 onClick={handleSwapLipstick}
                 className="mc-btn mc-btn-redstone cursor-pointer px-5 py-2 text-xs"
               >
-                💄 اختاري "Red" (تبديل بـ =)
+                اختاري "Red" (lipstick = "Red")
               </button>
             )}
           </div>
@@ -350,7 +350,7 @@ export default function MakeupBoxGame({ onComplete }) {
             }}
           >
             <p className="text-xs font-bold sm:text-sm" style={{ color: palette.sky }}>
-              الجولة 3: اضغطي على الزر اللي هيطبع لون الليب ستيك الحقيقي (Red):
+              اختاري السطر اللي هيطبع قيمة المتغير الحقيقية (Red):
             </p>
             <div className="grid gap-2.5 sm:grid-cols-2">
               <button
@@ -365,7 +365,7 @@ export default function MakeupBoxGame({ onComplete }) {
                   System.out.println("lipstick");
                 </code>
                 <span className="mt-1 block text-[11px]" style={{ color: palette.subtext }}>
-                  🔒 الغطاء مقفول — يطبع كلمة الاستيكر lipstick
+                  يطبع كلمة "lipstick" زي ما هي
                 </span>
               </button>
 
@@ -381,7 +381,7 @@ export default function MakeupBoxGame({ onComplete }) {
                   System.out.println(lipstick);
                 </code>
                 <span className="mt-1 block text-[11px]" style={{ color: palette.green }}>
-                  🔓 الغطاء يتفتح — يطلع اللون Red!
+                  يفتح المتغير ويطبع Red
                 </span>
               </button>
             </div>

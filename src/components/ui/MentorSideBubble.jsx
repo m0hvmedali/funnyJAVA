@@ -199,13 +199,13 @@ export default function MentorSideBubble() {
             <button
               type="button"
               onClick={toggleSound}
-              title={soundEnabled ? 'كتم صوت المرشد' : 'تفعيل صوت المرشد'}
-              aria-label={soundEnabled ? 'كتم صوت المرشد' : 'تفعيل صوت المرشد'}
-              className={`mc-btn cursor-pointer px-1.5 py-0.5 text-[10px] ${
+              title={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
+              aria-label={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
+              className={`mc-btn cursor-pointer px-2 py-0.5 text-[10px] ${
                 soundEnabled ? 'mc-btn-water' : 'mc-btn-stone'
               }`}
             >
-              {soundEnabled ? '🔊' : '🔇'}
+              {soundEnabled ? 'Sound ON' : 'Muted'}
             </button>
 
             {!loading && analysis?.hintLevel && (
@@ -219,10 +219,10 @@ export default function MentorSideBubble() {
             <button
               type="button"
               onClick={clearMentorBubble}
-              aria-label="إغلاق رسالة المرشد"
+              aria-label="Close mentor message"
               className="mc-btn mc-btn-stone cursor-pointer px-1.5 py-0.5 font-mono text-[10px]"
             >
-              ✕
+              X
             </button>
           </div>
         </div>
@@ -235,7 +235,7 @@ export default function MentorSideBubble() {
 
         {!passed && loading && (
           <p style={{ color: palette.sky }}>
-            بيفكر في شرح الخطأ... ⏳
+            بيراجع الكود...
           </p>
         )}
 
@@ -279,7 +279,7 @@ export default function MentorSideBubble() {
                     onClick={handleStopAudio}
                     className="mc-btn mc-btn-redstone cursor-pointer px-2 py-0.5 text-[10px]"
                   >
-                    ⏹ إيقاف
+                    إيقاف
                   </button>
                 )}
                 {audioStatus === 'autoplay_blocked' && (
@@ -288,7 +288,7 @@ export default function MentorSideBubble() {
                     onClick={handlePlayOrReplay}
                     className="mc-btn mc-btn-grass cursor-pointer px-2 py-0.5 text-[10px]"
                   >
-                    ▶ تشغيل الصوت
+                    تشغيل الصوت
                   </button>
                 )}
                 {audioStatus === 'ready' && (
@@ -297,7 +297,7 @@ export default function MentorSideBubble() {
                     onClick={handlePlayOrReplay}
                     className="mc-btn mc-btn-stone cursor-pointer px-2 py-0.5 text-[10px]"
                   >
-                    🔁 إعادة الصوت
+                    إعادة الصوت
                   </button>
                 )}
                 {audioStatus === 'error' && (
@@ -308,7 +308,7 @@ export default function MentorSideBubble() {
                       onClick={handlePlayOrReplay}
                       className="mc-btn mc-btn-stone cursor-pointer px-2 py-0.5 text-[10px]"
                     >
-                      🔁 إعادة المحاولة
+                      إعادة المحاولة
                     </button>
                   </div>
                 )}
@@ -322,7 +322,7 @@ export default function MentorSideBubble() {
             <p style={{ color: palette.yellow }}>{localHint}</p>
             {fallback && (
               <p className="text-[10px]" style={{ color: palette.subtext }}>
-                (التوجيه المحلي — المساعد الذكي غير متاح حالياً)
+                (المساعد الذكي مش متاح دلوقتي — ده التوجيه المحلي)
               </p>
             )}
           </div>
@@ -337,14 +337,14 @@ export default function MentorSideBubble() {
           style={{ backgroundColor: palette.crust, color: palette.sand }}
         >
           {mentorSpeaking
-            ? '🗣️'
+            ? 'Speaking'
             : mentorState === 'thinking'
-              ? '⏳'
+              ? 'Thinking'
               : mentorState === 'happy'
-                ? '✓'
+                ? 'Done'
                 : mentorState === 'hint'
-                  ? '💡'
-                  : '☕'}
+                  ? 'Hint'
+                  : 'Ready'}
         </span>
       </div>
     </aside>

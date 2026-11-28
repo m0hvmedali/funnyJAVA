@@ -322,7 +322,7 @@ export default function JuiceTypingArena({ mode, config, onComplete }) {
             <span className="font-mono text-xs font-extrabold sm:text-sm">
               Combo {combo}x
             </span>
-            {combo >= 10 && <span className="text-xs font-extrabold">ON FIRE 🔥</span>}
+            {combo >= 10 && <span className="text-xs font-extrabold">High Streak</span>}
           </div>
         </div>
 
@@ -550,7 +550,7 @@ export default function JuiceTypingArena({ mode, config, onComplete }) {
               color: palette.yellow,
             }}
           >
-            <span className="font-bold">مساعدة سريعة من Eng. Mohamed: </span>
+            <span className="font-bold">تلميح من Eng. Mohamed: </span>
             <span>{activeBlank?.hint || activeBug?.hint}</span>
           </div>
         )}
@@ -561,10 +561,10 @@ export default function JuiceTypingArena({ mode, config, onComplete }) {
         {!isCompleted ? (
           <p className="text-xs" style={{ color: palette.subtext }}>
             {mode === 'ghost'
-              ? 'ابدئي الكتابة مباشرة على الكيبورد (Enter في نهاية السطر يظبط المسافات تلقائياً).'
+              ? 'ابدئي الكتابة مباشرة على الكيبورد (Enter في نهاية السطر بيظبط المسافات تلقائي).'
               : mode === 'fill'
-                ? 'اكتبي الكلمة السحرية المضيئة بالكيبورد.'
-                : 'اضغطي على الخطأ الأحمر واكتبي التصحيح الصحيح بالكيبورد.'}
+                ? 'اكتبي الكلمة المطلوبة بالكيبورد.'
+                : 'اضغطي على الغلط الأحمر واكتبي التصحيح بالكيبورد.'}
           </p>
         ) : (
           <>

@@ -1,7 +1,10 @@
+import { Component, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Edges, Environment, Html } from '@react-three/drei';
 import { palette } from '../../theme/palette';
+import { useGameStore } from '../../store/useGameStore';
 import StudioRoom from './StudioRoom';
+import StudioWallMap from './StudioWallMap';
 import Avatars from './Avatars';
 import CameraRig from './CameraRig';
 
@@ -94,44 +97,85 @@ function InWorldVoxelScreen({ children }) {
   );
 }
 
+class SceneErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          dir="rtl"
+          className="flex h-full w-full items-center justify-center p-6 text-center"
+          style={{ backgroundColor: palette.crust, color: palette.text }}
+        >
+          <div className="mc-panel max-w-md p-5 space-y-2">
+            <p className="text-sm font-bold" style={{ color: palette.gold }}>
+              وضع الأداء الخفيف (2D)
+            </p>
+            <p className="text-xs leading-relaxed" style={{ color: palette.subtext }}>
+              تعذّر تشغيل المشهد ثلاثي الأبعاد على هذا المتصفح، بس كل الدروس والألعاب شغالة طبيعي.
+            </p>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function Scene({ inWorldUI = null }) {
+  const isLevel1FinaleOpen = useGameStore((state) => state.isLevel1FinaleOpen);
+  const lightFactor = isLevel1FinaleOpen ? 0.08 : 1;
+
   return (
-    <Canvas
-      shadows
-      dpr={[1, 2]}
-      gl={{ antialias: true }}
-      camera={{ position: [4.2, 3.3, 4.2], fov: 42, near: 0.1, far: 50 }}
-    >
-      <color attach="background" args={[palette.sky]} />
-      <fog attach="fog" args={[palette.sky, 11, 24]} />
+    <SceneErrorBoundary>
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        gl={{ antialias: true }}
+        camera={{ position: [4.2, 3.3, 4.2], fov: 42, near: 0.1, far: 50 }}
+      >
+        <color attach="background" args={[isLevel1FinaleOpen ? '#050605' : palette.sky]} />
+        <fog attach="fog" args={[isLevel1FinaleOpen ? '#050605' : palette.sky, 11, 24]} />
 
-      <Environment environmentIntensity={0.45} preset="city" />
+        <Suspense fallback={null}>
+          <Environment environmentIntensity={0.45 * lightFactor} preset="city" />
+        </Suspense>
 
-      <hemisphereLight args={[palette.text, palette.mantle, 0.85]} />
-      <ambientLight intensity={0.4} color={palette.text} />
+        <hemisphereLight args={[palette.text, palette.mantle, 0.85 * lightFactor]} />
+        <ambientLight intensity={0.4 * lightFactor} color={palette.text} />
 
-      <directionalLight
-        position={[5, 7, 5]}
-        intensity={1.6}
-        color={palette.text}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-near={1}
-        shadow-camera-far={20}
-        shadow-camera-left={-5}
-        shadow-camera-right={5}
-        shadow-camera-top={5}
-        shadow-camera-bottom={-5}
-        shadow-bias={-0.0005}
-      />
+        <directionalLight
+          position={[5, 7, 5]}
+          intensity={1.6 * lightFactor}
+          color={palette.text}
+          castShadow
+          shadow-mapSize={[2048, 2048]}
+          shadow-camera-near={1}
+          shadow-camera-far={20}
+          shadow-camera-left={-5}
+          shadow-camera-right={5}
+          shadow-camera-top={5}
+          shadow-camera-bottom={-5}
+          shadow-bias={-0.0005}
+        />
 
-      <pointLight position={[0, 1.9, -0.8]} intensity={2.2} distance={6.5} color={palette.blue} />
-      <pointLight position={[2.8, 2.4, 2.2]} intensity={0.95} distance={8} color={palette.mauve} />
+        <pointLight position={[0, 1.9, -0.8]} intensity={2.2 * lightFactor} distance={6.5} color={palette.blue} />
+        <pointLight position={[2.8, 2.4, 2.2]} intensity={0.95 * lightFactor} distance={8} color={palette.mauve} />
 
-      <StudioRoom />
-      <Avatars />
-      <InWorldVoxelScreen>{inWorldUI}</InWorldVoxelScreen>
-      <CameraRig />
-    </Canvas>
+        <StudioRoom />
+        <StudioWallMap />
+        <Avatars />
+        <InWorldVoxelScreen>{inWorldUI}</InWorldVoxelScreen>
+        <CameraRig />
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

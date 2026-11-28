@@ -1,8 +1,76 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
+import * as THREE from 'three';
 import { palette } from '../../theme/palette';
 import { useGameStore } from '../../store/useGameStore';
+
+function createCarvedWoodTexture(label) {
+  const w = 512;
+  const h = 160;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  // Oak wood background matching desk
+  ctx.fillStyle = '#9E6F3E';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle horizontal wood grain streaks
+  ctx.fillStyle = 'rgba(58, 36, 18, 0.16)';
+  for (let y = 14; y < h; y += 22) {
+    ctx.fillRect(0, y, w, 4);
+  }
+
+  // Carved inner groove border
+  ctx.strokeStyle = '#4B2E16';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.strokeStyle = '#C99B63';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+
+  // Carved Arabic text (highlight bevel + deep burned-wood groove)
+  ctx.font = 'bold 82px Tahoma, "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  ctx.fillStyle = '#CFA068';
+  ctx.fillText(label, w / 2 + 3, h / 2 + 4);
+
+  ctx.fillStyle = '#2B180A';
+  ctx.fillText(label, w / 2, h / 2);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function CarvedDeskNameplate({ position, label }) {
+  const texture = useMemo(() => createCarvedWoodTexture(label), [label]);
+
+  useEffect(() => {
+    return () => {
+      texture?.dispose();
+    };
+  }, [texture]);
+
+  if (!texture) return null;
+
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[0.74, 0.23]} />
+      <meshStandardMaterial map={texture} roughness={0.85} />
+    </mesh>
+  );
+}
 
 function VoxelBlock({
   position,
@@ -206,17 +274,6 @@ function VoxelChair({ position, rotation = [0, 0, 0] }) {
 
 export default function StudioRoom() {
   const monitorStatus = useGameStore((state) => state.monitorStatus);
-  const ledMatRef = useRef(null);
-
-  useFrame((state) => {
-    if (!ledMatRef.current) return;
-    const { combo } = useGameStore.getState();
-    const pulse =
-      combo >= 8
-        ? 0.8 + Math.sin(state.clock.elapsedTime * 7) * 0.35
-        : Math.min(combo * 0.05, 0.3);
-    ledMatRef.current.emissiveIntensity = 1.2 + pulse;
-  });
 
   return (
     <group>
@@ -231,21 +288,9 @@ export default function StudioRoom() {
         castShadow={false}
       />
 
-      {/* Voxel Wall LED Strip */}
-      <mesh position={[0, 2.5, -3.44]}>
-        <boxGeometry args={[3.6, 0.09, 0.05]} />
-        <meshToonMaterial
-          ref={ledMatRef}
-          color={palette.blue}
-          emissive={palette.blue}
-          emissiveIntensity={1.2}
-        />
-        <Edges threshold={15} color={palette.crust} />
-      </mesh>
-
-      {/* Back Voxel Shelves with Jars & Makeup Boxes */}
-      <VoxelShelfWithJars position={[-1.9, 1.95, -3.25]} />
-      <VoxelShelfWithJars position={[1.9, 2.15, -3.25]} />
+      {/* Back Voxel Shelves positioned to frame the 3D Wall Map cleanly */}
+      <VoxelShelfWithJars position={[-2.95, 1.85, -3.25]} />
+      <VoxelShelfWithJars position={[2.95, 1.85, -3.25]} />
 
       {/* Wooden Voxel Cashier Desk */}
       <group position={[0, 0, -1.2]}>
@@ -255,6 +300,8 @@ export default function StudioRoom() {
         <VoxelBlock position={[1.38, 0.36, 0]} args={[0.18, 0.72, 1.0]} color={palette.dirt} />
 
         <VoxelLaptop position={[0, 0.84, 0.12]} monitorStatus={monitorStatus} />
+        <CarvedDeskNameplate position={[-0.84, 0.842, 0.02]} label="جودي" />
+        <CarvedDeskNameplate position={[0.92, 0.842, 0.02]} label="محمد" />
       </group>
 
       {/* Voxel Chairs */}

@@ -3,7 +3,7 @@ export const scene4Data = {
     id: '#001-P4',
     clientName: 'مدام هناء',
     budget: '$500',
-    title: 'الدرس 4: نظارة المترجم وكتم العروض (Comments)',
+    title: 'Lesson 4: Comments',
   },
   introDialogues: [
     {
@@ -11,20 +11,20 @@ export const scene4Data = {
       name: 'مدام هناء',
       mentorState: 'idle',
       monitorStatus: 'offline',
-      text: 'يا بشمهندسة {userName}، عايزة أسيب ملاحظات للموظفين جوه الكود عشان يفهموه، وكمان أوقف سطر "خصم الافتتاح" مؤقتاً من غير ما أمسحه عشان هنحتاجه تاني.. بس خايفة الكلام الكتير ده يتقل الكاشير أو يطلع للزباين في الريسيت!',
+      text: 'يا {userName}، عايزة أسيب ملاحظات للموظفين جوه الكود عشان يفهموه، وكمان أوقف سطر "خصم الافتتاح" مؤقتاً من غير ما أمسحه.. بس خايفة الكلام ده يتقل الكاشير أو يطلع للزباين في الفاتورة.',
     },
     {
       speaker: 'mohamed',
       name: 'Eng. Mohamed',
       mentorState: 'happy',
       monitorStatus: 'offline',
-      text: 'ولا هيتقل الكاشير ولا هيظهر منه حرف للزباين يا مدام هناء! في جافا عندنا حاجة اسمها التعليقات (Comments)؛ دي ملاحظات للبشر بس، والمترجم javac بيلبس نظارة مبيشوفهاش أصلاً! يلا نلبّس بشمهندسة {userName} نظارة المترجم وتشوف بنفسها!',
+      text: 'ولا هيتقل الكاشير ولا هيظهر منه حرف للزباين. في Java عندنا التعليقات (Comments)؛ دي ملاحظات للبشر بس، والمترجم (compiler) بيتجاهلها تماماً. تعالي نجرب ونشوف ده في الكود.',
     },
   ],
   notesData: {
-    title: 'التعليقات في جافا (Comments) — نظارة المترجم السحرية',
+    title: 'Comments in Java',
     subtitle:
-      'التعليقات دي ملاحظات للبشر بس، المترجم بيتجاهلها تماماً ومبتطلعش في النتيجة.',
+      'التعليقات ملاحظات للبشر بس، المترجم بيتجاهلها ومش بتطلع في النتيجة.',
     referenceFileName: 'Comments.java',
     referenceCode: `// ملاحظة لسطر واحد
 /* تعليق أو تعطيل
@@ -56,10 +56,10 @@ System.out.println("http://hanacafe.com");`,
   },
   bossTask: {
     fileName: 'HanaOffer.java',
-    title: 'التحدي العملي: كتم العروض القديمة في HanaOffer.java',
+    title: 'Boss Challenge: HanaOffer.java',
     guidelines: [
       'عطّلي سطر "OLD 50% OFF" بتعليق سطر واحد // من غير ما تمسحيه.',
-      'عطّلي سطري "FREE CAKE" و "VALID YESTERDAY" مع بعض بتعليق متعدد الأسطر /* ... */ من غير ما تمسحيهم.',
+      'عطّلي سطري "FREE CAKE" و "VALID YESTERDAY" مع بعض بتعليق /* ... */ من غير ما تمسحيهم.',
       'سيبي "Hana Cafe Open" شغال عشان هو بس اللي يظهر في الـ Output.',
     ],
     initialCode: `public class HanaOffer {
@@ -77,24 +77,24 @@ System.out.println("http://hanacafe.com");`,
     requireJavadoc: false,
     mustKeepCodeText: ['OLD 50% OFF', 'FREE CAKE', 'VALID YESTERDAY'],
     hints: [
-      'قبل سطر System.out.println("OLD 50% OFF"); اكتبي // عشان تكتميه.',
+      'قبل سطر System.out.println("OLD 50% OFF"); اكتبي //.',
       'حوالين سطري FREE CAKE و VALID YESTERDAY حطي /* قبلهم و */ بعدهم.',
-      'اتأكدي إن سطر System.out.println("Hana Cafe Open"); مفيش قبله أي تعليق.',
+      'اتأكدي إن سطر System.out.println("Hana Cafe Open"); مفيش قبله تعليق.',
     ],
     successMessage:
-      'عاش يا بشمهندسة {userName}! العروض القديمة اختفت من الريسيت وفضلت محفوظة في الكود (+100 XP)!',
-    nextButtonLabel: 'تسليم الكود لمدام هناء',
+      'تمام يا {userName}، العروض القديمة اتعطّلت في النتيجة وفضلت محفوظة في الكود (+100 XP).',
+    nextButtonLabel: 'تسليم الكود',
   },
   outroDialogues: [
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'تحفة يا بشمهندسة {userName}! العروض القديمة اختفت تماماً من الريسيت ولسه محفوظة في الكود عشان لو احتجناها تاني، و"Hana Cafe Open" طلع سليم 100%!',
+      text: 'كده تمام يا {userName}، العروض القديمة مش بتظهر في الفاتورة ولسه محفوظة في الكود لو احتجناها تاني.',
     },
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'يلا بقى على الجد! دي كشف بيانات المكتبة والكافيه: عدد الكتب، الأسعار بالكسور، حرف تقييم المحل \'A\'، وهل العميل VIP ولا لأ.. عايزين نجهز لكل نوع بيانات الصندوق الصح بتاعه في الذاكرة!',
+      text: 'دلوقتي بقى عايزين نحفظ بيانات المحل: عدد الكتب، الأسعار بالكسور، تقييم المحل، وحالة العميل. نرتب كل نوع إزاي في الذاكرة؟',
     },
   ],
   knowledgeChecklist: [

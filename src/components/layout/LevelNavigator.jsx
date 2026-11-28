@@ -23,6 +23,8 @@ export default function LevelNavigator() {
   const currentLevel =
     LEVELS_REGISTRY.find((lvl) => lvl.id === activeLevelId) || LEVELS_REGISTRY[0];
   const totalPages = currentLevel.pages.length;
+  const pageIdx = currentLevel.pages.findIndex((p) => p.id === activePageId);
+  const displayLessonNum = pageIdx >= 0 ? pageIdx + 1 : activePageId;
 
   return (
     <header
@@ -36,14 +38,14 @@ export default function LevelNavigator() {
           onClick={() => setViewMode('map')}
           className="mc-btn mc-btn-stone cursor-pointer px-3 py-1 text-xs"
         >
-          ← خريطة الدروس
+          Lesson Map
         </button>
 
         <span
           className="mc-badge hidden px-2.5 py-1 font-mono text-xs font-bold sm:inline-block"
           style={{ backgroundColor: palette.crust, color: palette.sky }}
         >
-          Lesson {activePageId} / {totalPages}
+          Lesson {displayLessonNum} / {totalPages}
         </span>
 
         {workspaceMode === 'desk' && (
@@ -54,7 +56,7 @@ export default function LevelNavigator() {
               studioFocusMode ? 'mc-btn-grass' : 'mc-btn-water'
             }`}
           >
-            {studioFocusMode ? 'العودة للعمل' : 'إظهار الاستوديو'}
+            {studioFocusMode ? 'Back to Code' : 'View Studio'}
           </button>
         )}
       </div>
@@ -69,7 +71,7 @@ export default function LevelNavigator() {
               color: palette.crust,
             }}
           >
-            {combo}x {combo >= 10 ? '🔥' : '⚡'}
+            {combo}x
           </span>
         )}
 
@@ -78,16 +80,16 @@ export default function LevelNavigator() {
           onClick={() => setVaultOpen(true)}
           className="mc-btn mc-btn-gold cursor-pointer px-2.5 py-1 text-xs"
         >
-          🧠 ({knowledgeVault.length})
+          Vault ({knowledgeVault.length})
         </button>
 
         <button
           type="button"
           onClick={toggleSound}
-          title={soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
+          title={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
           className="mc-btn mc-btn-stone cursor-pointer px-2.5 py-1 text-xs"
         >
-          {soundEnabled ? '🔊' : '🔇'}
+          {soundEnabled ? 'Sound ON' : 'Muted'}
         </button>
 
         <span
@@ -97,7 +99,7 @@ export default function LevelNavigator() {
             color: palette.yellow,
           }}
         >
-          ⚡ {xp}
+          {xp} XP
         </span>
 
         <span
@@ -107,7 +109,7 @@ export default function LevelNavigator() {
             color: palette.sky,
           }}
         >
-          🔥 {streak}
+          {streak} Streak
         </span>
 
         <div

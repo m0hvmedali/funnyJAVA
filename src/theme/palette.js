@@ -8,8 +8,8 @@ export const palette = {
   surface2: '#A87945',  // Oak Wood Plank / Trim
 
   // High-Contrast Crisp Text
-  text: '#FFFDF5',      // Crisp Off-White (high contrast on dark stone/wood)
-  subtext: '#F0DFB0',   // Bright Sand / Warm Cream
+  text: '#FFFFFF',      // Pure White (maximum clarity on dark stone/wood & 3D screen)
+  subtext: '#FCEBBF',   // Bright Warm Sand / Cream
 
   // Vibrant Minecraft Biome & Material Accents (readable on dark surfaces)
   sky: '#9EE0FF',       // Bright Sky / Diamond Blue

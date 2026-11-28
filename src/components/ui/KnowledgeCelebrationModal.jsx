@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { LEVELS_REGISTRY } from '../../levels/levelsRegistry';
 import { useGameStore } from '../../store/useGameStore';
 import { palette } from '../../theme/palette';
 import { playKeyHit, playStageClear } from '../../utils/soundEngine';
@@ -30,6 +31,8 @@ export default function KnowledgeCelebrationModal({
   const savePageKnowledge = useGameStore((state) => state.savePageKnowledge);
   const markPageCompleted = useGameStore((state) => state.markPageCompleted);
   const setMentorState = useGameStore((state) => state.setMentorState);
+  const level1FinaleWatched = useGameStore((state) => state.level1FinaleWatched);
+  const openLevel1Finale = useGameStore((state) => state.openLevel1Finale);
 
   const [phase, setPhase] = useState('checklist'); // 'checklist' | 'celebration'
   const [checkedIds, setCheckedIds] = useState([]);
@@ -107,10 +110,10 @@ export default function KnowledgeCelebrationModal({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold sm:text-xl" style={{ color: palette.text }}>
-                  قبل ما نحتفل يا بشمهندسة {displayName}.. راجعي اللي اتعلمتيه النهارده!
+                  مراجعة الدرس
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm" style={{ color: palette.subtext }}>
-                  اضغطي على كل بطاقة عشان تأكدي إنك فهمتيها وتتحفظ في بنك المعرفة بتاعك.
+                  علمي على كل نقطة عشان تتحفظ في الـ Knowledge Vault.
                 </p>
               </div>
 
@@ -121,7 +124,7 @@ export default function KnowledgeCelebrationModal({
                   color: allChecked ? palette.crust : palette.sky,
                 }}
               >
-                أكدتي فهم {checkedIds.length} من {items.length} نقط
+                {checkedIds.length} / {items.length}
               </span>
             </div>
 
@@ -184,7 +187,7 @@ export default function KnowledgeCelebrationModal({
                 onClick={handleCelebrate}
                 className="mc-btn mc-btn-grass cursor-pointer px-6 py-3 text-sm"
               >
-                فهمتهم كلهم.. احفظيهم في رصيدي واحتفلي! 🎉
+                فهمتهم، احفظ في Knowledge Vault
               </button>
             </div>
           </div>
@@ -202,15 +205,14 @@ export default function KnowledgeCelebrationModal({
                 Eng. Mohamed
               </span>
               <h2 className="mt-2 text-lg font-bold sm:text-xl" style={{ color: palette.text }}>
-                عاش يا بشمهندسة {displayName}! بقى معاكي دلوقتي {knowledgeVault.length} معلومة
-                برمجية ثابتة ومضمونة!
+                عاش يا {displayName}، كده بقى معاكي {knowledgeVault.length} مفهوم محفوظين في الـ Knowledge Vault.
               </h2>
             </div>
 
             {/* New Knowledge Earned */}
             <div className="space-y-2.5">
               <h3 className="text-sm font-bold" style={{ color: palette.sky }}>
-                الجديد اللي كسبتيه في الدرس ده ✨
+                New Concepts Learned
               </h3>
               <div className="flex flex-wrap gap-2">
                 {items.map((item) => (
@@ -222,7 +224,7 @@ export default function KnowledgeCelebrationModal({
                       color: palette.crust,
                     }}
                   >
-                    ✓ {item.title} ({item.codeTag})
+                    {item.title} ({item.codeTag})
                   </span>
                 ))}
               </div>
@@ -233,12 +235,12 @@ export default function KnowledgeCelebrationModal({
               {previousGrouped.length > 0 ? (
                 <div className="space-y-3">
                   <h3 className="text-sm font-bold" style={{ color: palette.yellow }}>
-                    وفكّري نفسك.. دي كل الكنوز اللي جمعتيها من الدروس اللي فاتت 🧠
+                    Saved in Knowledge Vault
                   </h3>
                   {previousGrouped.map((group) => (
                     <div key={group.pageId} className="space-y-1.5">
                       <p className="text-xs font-bold" style={{ color: palette.sand }}>
-                        الدرس {group.pageId}: {group.pageTitle}
+                        Lesson {group.pageId}: {group.pageTitle}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {group.items.map((prevItem) => (
@@ -259,7 +261,7 @@ export default function KnowledgeCelebrationModal({
                 </div>
               ) : (
                 <p className="text-xs leading-relaxed sm:text-sm" style={{ color: palette.subtext }}>
-                  دي أول طوبة في بنك المعرفة بتاعك، وفي كل درس جديد هنزودها ونفكرك بيها!
+                  دي أول مفاهيم تتحفظ في الـ Knowledge Vault، وكل درس جديد هيتضاف هنا.
                 </p>
               )}
             </div>
@@ -267,10 +269,22 @@ export default function KnowledgeCelebrationModal({
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={onFinish}
+                onClick={() => {
+                  if (typeof onFinish === 'function') {
+                    onFinish();
+                  }
+                  const completedPages = useGameStore.getState().completedPages || [];
+                  const level1Pages = LEVELS_REGISTRY[0]?.pages || [];
+                  const allLevel1Done =
+                    level1Pages.length > 0 &&
+                    level1Pages.every((page) => completedPages.includes(page.id));
+                  if (allLevel1Done && !level1FinaleWatched) {
+                    openLevel1Finale();
+                  }
+                }}
                 className="mc-btn mc-btn-water cursor-pointer px-6 py-3 text-sm"
               >
-                كمّلي رحلتك (خريطة الدروس) ◀
+                رجوع للخريطة
               </button>
             </div>
           </div>

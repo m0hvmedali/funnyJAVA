@@ -3,9 +3,11 @@ import AvatarCursorLayer from './components/canvas/AvatarCursorLayer';
 import LevelNavigator from './components/layout/LevelNavigator';
 import Onboarding from './components/ui/Onboarding';
 import KnowledgeVaultModal from './components/ui/KnowledgeVaultModal';
+import Level1FinaleModal from './components/ui/Level1FinaleModal';
 import MentorSideBubble from './components/ui/MentorSideBubble';
+import BackgroundMusic from './components/audio/BackgroundMusic';
 import DevToolbar from './components/dev/DevToolbar';
-import JourneyMap from './components/layout/JourneyMap';
+import JourneyMap, { StudioMapTopBar } from './components/layout/JourneyMap';
 import Page01_EngineStart from './levels/level1/pages/Page01_EngineStart';
 import Page02_ReceiptFormatting from './levels/level1/pages/Page02_ReceiptFormatting';
 import Page03_Identifiers from './levels/level1/pages/Page03_Identifiers';
@@ -48,10 +50,11 @@ function ActivePageRenderer() {
 export default function App() {
   const isStarted = useGameStore((state) => state.isStarted);
   const viewMode = useGameStore((state) => state.viewMode);
+  const mapComputerOpen = useGameStore((state) => state.mapComputerOpen);
   const workspaceMode = useGameStore((state) => state.workspaceMode);
   const studioFocusMode = useGameStore((state) => state.studioFocusMode);
 
-  const showInWorldMap = isStarted && viewMode === 'map';
+  const showInWorldMap = isStarted && viewMode === 'map' && mapComputerOpen;
   const showInWorldDesk =
     isStarted && viewMode === 'lesson' && workspaceMode === 'desk' && !studioFocusMode;
 
@@ -73,7 +76,8 @@ export default function App() {
         <Scene inWorldUI={inWorldUI} />
       </div>
 
-      {/* Top HUD Bar during Lesson Mode */}
+      {/* Top HUD Bar during Studio Map or Lesson Mode */}
+      {isStarted && viewMode === 'map' && !mapComputerOpen && <StudioMapTopBar />}
       {isStarted && viewMode === 'lesson' && <LevelNavigator />}
 
       {/* Onboarding or Wide-Mode Dialogue Overlays */}
@@ -91,6 +95,12 @@ export default function App() {
 
       {/* 3D Floating Voxel Avatar Cursor Layer */}
       {isStarted && <AvatarCursorLayer />}
+
+      {/* Level 1 Completion Cinema Video */}
+      <Level1FinaleModal />
+
+      {/* Continuous Looping Background Music (pauses while TTS speaks) */}
+      <BackgroundMusic />
 
       {/* Dev-Only Toolbar */}
       {import.meta.env.DEV && <DevToolbar />}

@@ -34,7 +34,7 @@ export default function ConceptNotes({ notesData, onComplete }) {
             {notesData.referenceFileName}
           </span>
           <span className="text-[11px]" style={{ color: palette.subtext }}>
-            مرجع الكود الكامل
+            Reference Code
           </span>
         </div>
         <pre
@@ -97,7 +97,7 @@ export default function ConceptNotes({ notesData, onComplete }) {
           onClick={onComplete}
           className="mc-btn mc-btn-grass w-full cursor-pointer px-5 py-2.5 text-xs sm:w-auto sm:text-sm"
         >
-          فهمت الملاحظات.. جاهزة للتحدي ▶
+          تمام، يلا نبدأ
         </button>
       </div>
     </div>

@@ -36,10 +36,15 @@ export const useGameStore = create(
       // Camera & Split Workspace Mode
       workspaceMode: 'wide', // 'wide' | 'desk'
       studioFocusMode: false,
+      mapComputerOpen: false,
 
       // DevTools State (non-persisted)
       devUnlockAll: false,
       devForceCelebration: false,
+
+      // Level 1 Completion Finale Video State
+      level1FinaleWatched: false,
+      isLevel1FinaleOpen: false,
 
       // In-Session IDE Attempt & Progressive Hint Tracking (non-persisted)
       ideSessions: {},
@@ -80,7 +85,14 @@ export const useGameStore = create(
       toggleStudioFocusMode: () =>
         set((state) => ({ studioFocusMode: !state.studioFocusMode })),
 
-      setViewMode: (viewMode) => set({ viewMode, studioFocusMode: false }),
+      setViewMode: (viewMode) =>
+        set({
+          viewMode,
+          studioFocusMode: false,
+          ...(viewMode === 'map' ? { mapComputerOpen: false } : {}),
+        }),
+
+      setMapComputerOpen: (mapComputerOpen) => set({ mapComputerOpen }),
 
       setVaultOpen: (isVaultOpen) => set({ isVaultOpen }),
 
@@ -199,6 +211,17 @@ export const useGameStore = create(
 
       setDevForceCelebration: (devForceCelebration) => set({ devForceCelebration }),
 
+      openLevel1Finale: () => set({ isLevel1FinaleOpen: true }),
+
+      closeLevel1Finale: (markWatched = true) =>
+        set((state) => ({
+          isLevel1FinaleOpen: false,
+          level1FinaleWatched: markWatched ? true : state.level1FinaleWatched,
+          viewMode: 'map',
+          mapComputerOpen: false,
+          studioFocusMode: false,
+        })),
+
       devQuickLogin: () =>
         set({
           userName: 'Judy',
@@ -254,6 +277,7 @@ export const useGameStore = create(
       setActivePage: (levelId, pageId) =>
         set({
           viewMode: 'lesson',
+          mapComputerOpen: false,
           activeLevelId: levelId,
           activePageId: pageId,
           currentStep: 'intro',
@@ -295,6 +319,7 @@ export const useGameStore = create(
         completedPages: state.completedPages,
         knowledgeVault: state.knowledgeVault,
         soundEnabled: state.soundEnabled,
+        level1FinaleWatched: state.level1FinaleWatched,
       }),
     }
   )

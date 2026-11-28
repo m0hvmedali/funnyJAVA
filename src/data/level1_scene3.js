@@ -3,7 +3,7 @@ export const scene3Data = {
     id: '#001-P3',
     clientName: 'مدام هناء',
     budget: '$500',
-    title: 'الدرس 3: تنظيف عك المبرمج (قواعد التسمية Identifiers)',
+    title: 'Lesson 3: Identifiers & Naming Rules',
   },
   introDialogues: [
     {
@@ -11,20 +11,20 @@ export const scene3Data = {
       name: 'مدام هناء',
       mentorState: 'idle',
       monitorStatus: 'error',
-      text: 'الريسيت بقى تحفة يا بشمهندسة {userName}! بس أول ما فتحت ملفات الكاشير اللي سابها المبرمج الهربان لقيت الدنيا كلها أحمر في أحمر.. مسمّي الحاجات أسماء عجيبة زي 49ers و side-swipe والكمبيوتر مش راضي يقبلها!',
+      text: 'الفاتورة اتظبطت يا {userName}، بس لما فتحت ملفات الكاشير القديمة لقيت أخطاء كتير بسبب أسماء زي 49ers و side-swipe والكمبيوتر مش قابلها.',
     },
     {
       speaker: 'mohamed',
       name: 'Eng. Mohamed',
       mentorState: 'happy',
       monitorStatus: 'offline',
-      text: 'ده عادي من مبرمج مش فاهم أساسيات الجافا! بصي يا بشمهندسة {userName}.. أي حاجة بنعملها في البرنامج (زي اسم ملف، كلاس، أو صندوق بيانات) بنسميها Identifier، وجافا حاطة 4 قوانين واضحة جداً للتسمية؛ لو عرفناهم هننضف المشروع كله في دقايق!',
+      text: 'دي مشكلة تسمية يا {userName}. أي اسم بنعمله في البرنامج (اسم class أو variable أو دالة) اسمه Identifier، و Java ليها 4 قواعد واضحة للتسمية لو عرفناها هننضف الكود بسهولة.',
     },
   ],
   notesData: {
-    title: 'قواعد التسمية في جافا (Identifiers) — زي أسماء البرطمانات في الكافيه',
+    title: 'Identifiers & Naming Rules',
     subtitle:
-      'عشان تكتبي أي اسم صح في جافا ومفيش غلطة توقف الكود، احفظي الـ 4 قوانين والـ 3 أعراف دول يا بشمهندسة {userName}.',
+      'عشان تكتبي أي اسم صح في Java من غير أخطاء، راجعي الـ 4 قواعد دول يا {userName}.',
     referenceFileName: 'NamingRules.java',
     referenceCode: `// PascalCase للكلاس
 public class BankAccount {
@@ -62,8 +62,8 @@ public class BankAccount {
       },
       {
         id: 'rule-2-digit',
-        title: 'القانون 2 — ممنوع يبدأ برقم أبداً',
-        badge: '49ers ❌ | ANSWER_IS_42 ✅',
+        title: 'Rule 2 — Cannot Start With a Digit',
+        badge: '49ers (Illegal) | ANSWER_IS_42 (Legal)',
         explanation:
           'اسم زي 49ers يوقف الكود فوراً عشان بدأ برقم، لكن الرقم في النص أو الآخر زي ANSWER_IS_42 مقبول 100%.',
       },
@@ -91,9 +91,9 @@ public class BankAccount {
     ],
   },
   stage1Sorter: {
-    title: 'المرحلة 1: فرز أسماء المبرمج الهربان',
+    title: 'Stage 1: Identifier Sorter',
     instruction:
-      'افرزي الـ 10 أسماء دول بسرعة يا بشمهندسة {userName}: مين قانوني ومين ممنوع؟',
+      'افرزي الـ 10 أسماء دول يا {userName}: مين مسموح ومين ممنوع في Java؟',
     guidelines: [
       'ابدئي بسؤال نفسك: هل بدأ بحرف أو _ أو $؟',
       'هل فيه مسافة أو علامة خاصة زي + أو - أو . أو \'؟',
@@ -236,10 +236,10 @@ public class BankAccount {
   },
   stage4Boss: {
     fileName: 'HanaStaff.java',
-    title: 'المرحلة 4 (Boss Fight): كتابة HanaStaff.java من الصفر',
+    title: 'Boss Challenge: HanaStaff.java',
     guidelines: [
-      'اكتبي كلاس باسم HanaStaff (بأسلوب PascalCase يطابق اسم الملف HanaStaff.java).',
-      'المتغير هو صندوق بيانات له نوع واسم: عرّفي متغير int بأسلوب camelCase (مثلاً: int tablesCount = 10;).',
+      'اكتبي class باسم HanaStaff (بأسلوب PascalCase يطابق اسم الملف HanaStaff.java).',
+      'عرّفي متغير int بأسلوب camelCase (مثلاً: int tablesCount = 10;).',
       'عرّفي متغير String بأسلوب camelCase (مثلاً: String cafeOwner = "Hana";).',
       'اطبعي في النهاية بالظبط: Names are Clean!',
     ],
@@ -248,23 +248,23 @@ public class BankAccount {
     requiredDeclarations: [{ type: 'int' }, { type: 'String' }],
     hints: [
       'ابدئي بـ public class HanaStaff { وجواها public static void main(String[] args) {.',
-      'عرّفي الصندوقين جوه main: int tablesCount = 10; و String cafeOwner = "Hana";.',
+      'عرّفي المتغيرين جوه main: int tablesCount = 10; و String cafeOwner = "Hana";.',
       'في الآخر اطبعي: System.out.println("Names are Clean!");.',
     ],
     successMessage:
-      'عاش يا بشمهندسة {userName}! كود نظيف بأسماء احترافية 100% (+100 XP)!',
-    nextButtonLabel: 'تسليم الكود النظيف لمدام هناء',
+      'عاش يا {userName}، الأسماء كلها نضيفة ومكتوبة صح (+100 XP).',
+    nextButtonLabel: 'تسليم الكود',
   },
   outroDialogues: [
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'يا سلام عليكي يا بشمهندسة {userName}! الملفات كلها نضفت وبقت تقرأ زي الكتاب المفتوح من غير ولا خطأ أحمر!',
+      text: 'تمام جداً يا {userName}، الملفات بقت واضحة ومن غير ولا غلطة.',
     },
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'بس عندي طلب صغير قبل ما نمشي: عايزة أكتب ملاحظات بالعربي أو الإنجليزي للموظفين جوه الكود، وكمان عايزة أوقف سطر الخصم مؤقتاً من غير ما أمسحه.. بس خايفة الملاحظات الكتير دي تتقّل الكاشير وتبطّأه! نعمل إيه؟',
+      text: 'عندي طلب بسيط: عايزة أكتب ملاحظات للموظفين جوه الكود، وكمان أوقف سطر الخصم مؤقتاً من غير ما أمسحه.. بس خايفة الكلام ده يبطّأ الكاشير.',
     },
   ],
   knowledgeChecklist: [
@@ -272,17 +272,17 @@ public class BankAccount {
       id: 'p3_id_def',
       codeTag: 'Identifier',
       title: 'معنى الـ Identifier',
-      summary: 'الاسم اللي بنختاره بإيدنا للكلاس أو المتغير أو الدالة.',
+      summary: 'الاسم اللي بنختاره للكلاس أو المتغير أو الدالة.',
     },
     {
       id: 'p3_id_start',
       codeTag: 'a-z, A-Z, _, $',
-      title: 'البداية الوحيدة المسموحة',
-      summary: 'أي اسم في جافا لازم يبدأ بحرف إنجليزي أو _ أو $.',
+      title: 'البداية المسموحة',
+      summary: 'أي اسم في Java لازم يبدأ بحرف إنجليزي أو _ أو $.',
     },
     {
       id: 'p3_id_nodigit',
-      codeTag: '49ers ❌ | student2Age ✅',
+      codeTag: '49ers (No) | student2Age (Yes)',
       title: 'ممنوع يبدأ برقم',
       summary: 'الأرقام ممنوعة في أول الاسم، لكن مسموحة في النص أو الآخر.',
     },

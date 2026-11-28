@@ -52,7 +52,7 @@ export default function Page05_VariablesAndTypes() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="لعبة بوكس الميكب"
+            badge="Makeup Box Lab"
             title="المتغيرات وأنواع البيانات في دقيقة"
             guidelines={[
               'كل خانة في البوكس ليها نوع: String للكلام، int للعدد الصحيح، double للكسور.',
@@ -83,7 +83,7 @@ export default function Page05_VariablesAndTypes() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="التحدي العملي — Boss Fight"
+            badge="Boss Challenge"
             title={scene5Data.bossTask.title}
             guidelines={scene5Data.bossTask.guidelines}
           />

@@ -52,7 +52,7 @@ export default function Page08_StringConcatenation() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="قطار المكعبات السحري"
+            badge="String Concatenation Lab"
             title="دمج النصوص في جافا (String +)"
             guidelines={[
               'علامة + مع النصوص بتضم الكلمات ورا بعضها زي عربات القطار.',
@@ -83,7 +83,7 @@ export default function Page08_StringConcatenation() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="التحدي العملي — Boss Fight"
+            badge="Boss Challenge"
             title={scene8Data.bossTask.title}
             guidelines={scene8Data.bossTask.guidelines}
           />

@@ -189,7 +189,7 @@ export default function Page02_ReceiptFormatting() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 1 من 4 — كتابة شبحية"
+            badge="Stage 1/4 — Typing"
             title={scene2Data.stage1Ghost.title}
             guidelines={scene2Data.stage1Ghost.guidelines}
           />
@@ -218,7 +218,7 @@ export default function Page02_ReceiptFormatting() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 2 من 4 — إكمال الكلمات"
+            badge="Stage 2/4 — Fill Blanks"
             title={scene2Data.stage2Fill.title}
             guidelines={scene2Data.stage2Fill.guidelines}
           />
@@ -247,7 +247,7 @@ export default function Page02_ReceiptFormatting() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 3 من 4 — صيد الأخطاء"
+            badge="Stage 3/4 — Bug Fix"
             title={scene2Data.stage3BugSmash.title}
             guidelines={scene2Data.stage3BugSmash.guidelines}
           />
@@ -276,7 +276,7 @@ export default function Page02_ReceiptFormatting() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="المرحلة 4 من 4 — Boss Fight"
+            badge="Stage 4/4 — Boss Challenge"
             title={scene2Data.stage4Boss.title}
             guidelines={scene2Data.stage4Boss.guidelines}
           />

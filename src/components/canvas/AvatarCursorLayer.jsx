@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
@@ -17,38 +17,9 @@ const JUDY_PINK = {
 };
 
 function CursorVoxelUser({ pointerRef, userPositionRef }) {
-  const userImage = useGameStore((state) => state.userImage);
-
   const rootRef = useRef(null);
   const leftArmRef = useRef(null);
   const rightArmRef = useRef(null);
-  const [textureEntry, setTextureEntry] = useState(null);
-
-  useEffect(() => {
-    if (!userImage) return;
-    let active = true;
-    let loadedTexture = null;
-    const loader = new THREE.TextureLoader();
-
-    loader.load(userImage, (texture) => {
-      if (!active) {
-        texture.dispose();
-        return;
-      }
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.needsUpdate = true;
-      loadedTexture = texture;
-      setTextureEntry({ url: userImage, texture });
-    });
-
-    return () => {
-      active = false;
-      if (loadedTexture) loadedTexture.dispose();
-    };
-  }, [userImage]);
-
-  const faceTexture =
-    userImage && textureEntry?.url === userImage ? textureEntry.texture : null;
 
   useFrame(({ clock, viewport }, delta) => {
     if (!rootRef.current) return;
@@ -135,31 +106,24 @@ function CursorVoxelUser({ pointerRef, userPositionRef }) {
           <meshToonMaterial color={JUDY_PINK.hairBow} />
           <Edges threshold={15} color={JUDY_PINK.edge} />
         </mesh>
-        {faceTexture ? (
-          <mesh position={[0, 0, 0.235]}>
-            <planeGeometry args={[0.38, 0.38]} />
-            <meshBasicMaterial map={faceTexture} toneMapped={false} />
+        <group position={[0, 0, 0.235]}>
+          <mesh position={[-0.09, 0.04, 0]}>
+            <boxGeometry args={[0.07, 0.08, 0.01]} />
+            <meshBasicMaterial color={JUDY_PINK.eye} />
           </mesh>
-        ) : (
-          <group position={[0, 0, 0.235]}>
-            <mesh position={[-0.09, 0.04, 0]}>
-              <boxGeometry args={[0.07, 0.08, 0.01]} />
-              <meshBasicMaterial color={JUDY_PINK.eye} />
-            </mesh>
-            <mesh position={[0.09, 0.04, 0]}>
-              <boxGeometry args={[0.07, 0.08, 0.01]} />
-              <meshBasicMaterial color={JUDY_PINK.eye} />
-            </mesh>
-            <mesh position={[-0.13, -0.04, 0]}>
-              <boxGeometry args={[0.06, 0.04, 0.01]} />
-              <meshBasicMaterial color={JUDY_PINK.blush} />
-            </mesh>
-            <mesh position={[0.13, -0.04, 0]}>
-              <boxGeometry args={[0.06, 0.04, 0.01]} />
-              <meshBasicMaterial color={JUDY_PINK.blush} />
-            </mesh>
-          </group>
-        )}
+          <mesh position={[0.09, 0.04, 0]}>
+            <boxGeometry args={[0.07, 0.08, 0.01]} />
+            <meshBasicMaterial color={JUDY_PINK.eye} />
+          </mesh>
+          <mesh position={[-0.13, -0.04, 0]}>
+            <boxGeometry args={[0.06, 0.04, 0.01]} />
+            <meshBasicMaterial color={JUDY_PINK.blush} />
+          </mesh>
+          <mesh position={[0.13, -0.04, 0]}>
+            <boxGeometry args={[0.06, 0.04, 0.01]} />
+            <meshBasicMaterial color={JUDY_PINK.blush} />
+          </mesh>
+        </group>
       </group>
     </group>
   );

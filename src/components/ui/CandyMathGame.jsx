@@ -11,66 +11,66 @@ import {
 const OP_EXPLORE = [
   {
     op: '+',
-    title: 'الجمع (زودنا)',
+    title: 'Addition (+)',
     code: '2 + 3 = 5',
     color: palette.green,
-    note: 'جمعنا 2 كاندي مع 3 كاندي فبقوا 5 كاندي!',
+    note: 'جمعنا 2 كاندي مع 3 كاندي فبقوا 5.',
   },
   {
     op: '-',
-    title: 'الطرح (أكلنا)',
+    title: 'Subtraction (-)',
     code: '5 - 2 = 3',
     color: palette.red,
-    note: 'كان معانا 5 كاندي، أكلنا 2 فتبقى 3 كاندي!',
+    note: 'كان معانا 5 كاندي، نقصنا 2 فتبقى 3.',
   },
   {
     op: '*',
-    title: 'الضرب (نجمة بدل ×)',
+    title: 'Multiplication (*)',
     code: '3 * 2 = 6',
     color: palette.yellow,
-    note: 'في الكمبيوتر بنكتب النجمة * بدل ×! (3 علب × 2 كاندي = 6).',
+    note: 'في البرمجة بنستخدم النجمة * بدل علامة × (3 علب في كل علبة 2 = 6).',
   },
   {
     op: '/',
-    title: 'القسمة (شرطة بدل ÷)',
+    title: 'Division (/)',
     code: '6 / 2 = 3',
     color: palette.sky,
-    note: 'في الكمبيوتر بنكتب / بدل ÷! (6 كاندي على طبقين = 3 في كل طبق).',
+    note: 'في البرمجة بنستخدم / بدل ÷ (6 كاندي على طبقين = 3 في كل طبق).',
   },
 ];
 
 const ROUND2_QUESTIONS = [
   {
     id: 'q1',
-    visual: '🍬🍬🍬  +  🍬🍬',
-    prompt: 'معانا 🍬🍬🍬 (3) وزودنا عليهم 🍬🍬 (2).. نستخدم أي علامة؟',
+    visual: '3 Candy  ?  2 Candy  =  5',
+    prompt: 'معانا 3 كاندي وزودنا عليهم 2.. نستخدم أي علامة؟',
     answerOp: '+',
     resultText: '3 + 2 = 5',
-    hint: 'زودنا عليهم يعني بنجمع بالعلامة +!',
+    hint: 'لما نزوّد بنستخدم علامة +.',
   },
   {
     id: 'q2',
-    visual: '🍬🍬🍬🍬🍬🍬  (أكلنا 2)',
-    prompt: 'معانا 6 كاندي وأكلنا منهم 2.. نستخدم أي علامة؟',
+    visual: '6 Candy  (-2)',
+    prompt: 'معانا 6 كاندي ونقصنا منهم 2.. نستخدم أي علامة؟',
     answerOp: '-',
     resultText: '6 - 2 = 4',
-    hint: 'أكلنا منهم يعني بننقص بالعلامة -!',
+    hint: 'لما ننقص بنستخدم علامة -.',
   },
   {
     id: 'q3',
-    visual: '🎁(🍬🍬🍬🍬)  🎁(🍬🍬🍬🍬)',
-    prompt: 'عندنا 2 علبة، كل علبة فيها 4 كاندي.. عشان نضربهم نكتب أي علامة في الجافا؟',
+    visual: '2 Boxes  x  4 Candy each',
+    prompt: 'عندنا علبتين وكل علبة فيها 4 كاندي.. علامة الضرب في Java إيه؟',
     answerOp: '*',
     resultText: '2 * 4 = 8',
-    hint: 'علامة الضرب في جافا هي النجمة *!',
+    hint: 'علامة الضرب في Java هي النجمة *.',
   },
   {
     id: 'q4',
-    visual: '🍬🍬🍬🍬🍬🍬🍬🍬  ÷  👧👧',
-    prompt: 'معانا 8 كاندي وعايزين نقسمهم على 2 أصحاب بالتساوي.. نكتب أي علامة؟',
+    visual: '8 Candy  /  2',
+    prompt: 'معانا 8 كاندي وعايزين نقسمهم على اتنين بالتساوي.. نكتب أي علامة؟',
     answerOp: '/',
     resultText: '8 / 2 = 4',
-    hint: 'علامة القسمة في جافا هي الشرطة /!',
+    hint: 'علامة القسمة في Java هي الشرطة /.',
   },
 ];
 
@@ -157,7 +157,7 @@ export default function CandyMathGame({ onComplete }) {
       triggerUserTyping();
       setMentorState('happy');
       spawnSparks();
-      setFeedback({ type: 'success', text: `شطورة! ${currentQ.resultText}` });
+      setFeedback({ type: 'success', text: `تمام، ${currentQ.resultText}` });
 
       scheduleTimeout(() => {
         setIsLocked(false);
@@ -210,7 +210,7 @@ export default function CandyMathGame({ onComplete }) {
           className="mc-panel flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs font-bold"
         >
           <span style={{ color: round === 1 ? palette.yellow : palette.green }}>
-            1. شوفي الكاندي بيتحسب إزاي {round !== 1 ? '✓' : `(${exploredOps.length}/4)`}
+            1. Explore Operators {round !== 1 ? '✓' : `(${exploredOps.length}/4)`}
           </span>
           <span style={{ color: palette.surface2 }}>|</span>
           <span
@@ -218,7 +218,7 @@ export default function CandyMathGame({ onComplete }) {
               color: round === 2 ? palette.yellow : isDone ? palette.green : palette.subtext,
             }}
           >
-            2. ساعدي الكاشير يختار العلامة{' '}
+            2. Practice{' '}
             {isDone ? '✓' : round === 2 ? `(${qIdx + 1}/${ROUND2_QUESTIONS.length})` : ''}
           </span>
         </div>
@@ -270,42 +270,43 @@ export default function CandyMathGame({ onComplete }) {
               </h3>
 
               {selectedOp === '+' && (
-                <div className="text-xl tracking-wide sm:text-2xl">
-                  🍬🍬 <span className="mx-2 font-bold" style={{ color: palette.green }}>+</span> 🍬🍬🍬{' '}
-                  <span className="mx-2 font-bold" style={{ color: palette.sky }}>=</span> 🍬🍬🍬🍬🍬
+                <div dir="ltr" className="font-mono text-lg font-bold tracking-wide sm:text-xl">
+                  [2 Candy] <span className="mx-2" style={{ color: palette.green }}>+</span> [3 Candy]{' '}
+                  <span className="mx-2" style={{ color: palette.sky }}>=</span> 5 Candy
                 </div>
               )}
 
               {selectedOp === '-' && (
-                <div className="text-xl tracking-wide sm:text-2xl">
-                  <span>🍬🍬🍬</span>
-                  <span className="opacity-30 line-through">🍬🍬</span>{' '}
-                  <span className="mx-2 font-bold" style={{ color: palette.sky }}>=</span> 🍬🍬🍬
+                <div dir="ltr" className="font-mono text-lg font-bold tracking-wide sm:text-xl">
+                  <span>[5 Candy]</span>{' '}
+                  <span className="mx-1" style={{ color: palette.red }}>-</span>{' '}
+                  <span className="opacity-50 line-through">[2 Candy]</span>{' '}
+                  <span className="mx-2" style={{ color: palette.sky }}>=</span> 3 Candy
                 </div>
               )}
 
               {selectedOp === '*' && (
-                <div className="flex flex-wrap items-center justify-center gap-2 text-lg sm:text-xl">
+                <div dir="ltr" className="flex flex-wrap items-center justify-center gap-2 font-mono text-base font-bold sm:text-lg">
                   <span className="mc-badge px-2.5 py-1" style={{ borderColor: palette.yellow }}>
-                    🍬🍬
+                    Box 1: 2
                   </span>
                   <span className="mc-badge px-2.5 py-1" style={{ borderColor: palette.yellow }}>
-                    🍬🍬
+                    Box 2: 2
                   </span>
                   <span className="mc-badge px-2.5 py-1" style={{ borderColor: palette.yellow }}>
-                    🍬🍬
+                    Box 3: 2
                   </span>
-                  <span className="font-bold" style={{ color: palette.sky }}>= 6 🍬</span>
+                  <span style={{ color: palette.sky }}>= 6</span>
                 </div>
               )}
 
               {selectedOp === '/' && (
-                <div className="flex flex-wrap items-center justify-center gap-3 text-lg sm:text-xl">
+                <div dir="ltr" className="flex flex-wrap items-center justify-center gap-3 font-mono text-base font-bold sm:text-lg">
                   <span className="mc-badge px-3 py-1" style={{ borderColor: palette.sky }}>
-                    🍽️ 🍬🍬🍬
+                    Plate 1: 3
                   </span>
                   <span className="mc-badge px-3 py-1" style={{ borderColor: palette.sky }}>
-                    🍽️ 🍬🍬🍬
+                    Plate 2: 3
                   </span>
                 </div>
               )}
@@ -331,7 +332,7 @@ export default function CandyMathGame({ onComplete }) {
                   onClick={() => setRound(2)}
                   className="mc-btn mc-btn-water cursor-pointer px-5 py-2 text-xs sm:text-sm"
                 >
-                  فهمتهم كلهم.. ابدئي الجولة 2 ←
+                  تمام، نبدأ الجولة التانية
                 </button>
               )}
             </div>
@@ -389,7 +390,7 @@ export default function CandyMathGame({ onComplete }) {
             }}
           >
             <p className="text-base font-bold" style={{ color: palette.green }}>
-              عاش يا بشمهندسة! أتقنتي كل علامات الحساب (+ و - و * و /) (+60 XP)!
+              تمام، كده خلصنا العمليات الأربع (+ و - و * و /) (+60 XP).
             </p>
           </div>
         )}
@@ -405,7 +406,7 @@ export default function CandyMathGame({ onComplete }) {
             }}
           >
             <span className="font-bold">
-              {feedback.type === 'success' ? 'برافو! ' : 'Eng. Mohamed: '}
+              {feedback.type === 'success' ? 'تمام: ' : 'Eng. Mohamed: '}
             </span>
             <span>{feedback.text}</span>
           </div>

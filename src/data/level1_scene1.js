@@ -4,7 +4,7 @@ export const scene1Data = {
     clientName: 'مدام هناء',
     clientRole: 'صاحبة مكتبة وكافيه هناء',
     budget: '$500',
-    title: 'المشهد 1: تشغيل الموتور (Main.java)',
+    title: 'Lesson 1: Main.java',
   },
   introDialogues: [
     {
@@ -12,27 +12,27 @@ export const scene1Data = {
       name: 'مدام هناء',
       mentorState: 'idle',
       monitorStatus: 'offline',
-      text: 'مساء الخير يا بشمهندس محمد.. أهلاً يا بشمهندسة {userName}! بصراحة أنا في ورطة؛ المكان بتاعي ضارب ترند والزباين هتهاجمني بكرة، والمبرمج اللي كان شغال معايا خد العربون ومشي وسابلي الكاشير ميت ومش بينطق!',
+      text: 'أهلاً يا محمد، أهلاً يا {userName}. بصراحة أنا في مشكلة؛ المكان عليه زحمة بكرة، والمبرمج اللي كان شغال معايا مشي وساب سيستم الكاشير مش شغال خالص.',
     },
     {
       speaker: 'hana',
       name: 'مدام هناء',
       mentorState: 'idle',
       monitorStatus: 'offline',
-      text: 'العقد 500 دولار كاش، بس عايزة سيستم فواتير يشرّفني قدام الزباين وما فيهوش غلطة، ويشتغل على الويندوز والماك واللينكس.',
+      text: 'الميزانية 500 دولار، بس عايزة سيستم فواتير نضيف يشتغل من غير مشاكل على الويندوز والماك واللينكس.',
     },
     {
       speaker: 'mohamed',
       name: 'Eng. Mohamed',
       mentorState: 'happy',
       monitorStatus: 'offline',
-      text: 'ما تشيليش هم يا مدام هناء، العقد ده بتاعنا.. صح يا بشمهندسة {userName}؟ هنمسك الكاشير ده سوا من الصفر، وأول حاجة هنعملها دلوقتي إننا ندّور الموتور ونخلّي الشاشة دي تنطق وتقولك أهلاً بيكي.',
+      text: 'ولا يهمك يا مدام هناء، هنبدأ فيه من الصفر مع {userName}. أول خطوة دلوقتي نشغل البرنامج ونخلي الشاشة تطبع رسالة ترحيب.',
     },
   ],
   notesData: {
-    title: 'ملاحظات تشغيل أول برنامج جافا — من تحت الصفر',
+    title: 'First Java Program (Main.java)',
     subtitle:
-      'اقرئي البطاقات دي بهدوء يا بشمهندسة {userName} قبل ما نبدأ سُلّم التدريب الممتع.',
+      'خدي فكرة سريعة عن أجزاء الكود دي يا {userName} قبل ما نبدأ التدريب.',
     referenceFileName: 'Main.java',
     referenceCode: `public class Main {
     public static void main(String[] args) {
@@ -105,33 +105,33 @@ export const scene1Data = {
       },
       {
         id: 'case-sensitive',
-        title: 'القاعدة الذهبية (Case Sensitive)',
-        badge: 'System ≠ system',
+        title: 'Case Sensitivity',
+        badge: 'System != system',
         explanation:
-          'جافا بتفرق جداً بين الحرف الكابيتال والحرف السمول؛ يعني System غير system، و Main غير main.',
+          'جافا بتفرق بين الحرف الكابيتال والسمول؛ يعني System غير system، و Main غير main.',
       },
     ],
   },
   stage1Ghost: {
-    title: 'المرحلة 1: الكتابة الشبحية (Main.java)',
+    title: 'Stage 1: Typing Practice (Main.java)',
     instruction:
-      'امشي فوق الخط الشفاف يا بشمهندسة {userName} عشان إيدك تاخد على كتابة هيكل جافا بسرعة ومتعة!',
+      'اكتبي الكود فوق النص الظاهر قدامك يا {userName} عشان إيدك تتعود على هيكل Java.',
     guidelines: [
-      'اكتبي الحروف الظاهرة قدامك بالترتيب — كل حرف صح هيطلع شرارة ونغمة.',
-      'لما توصلي لآخر السطر اضغطي Enter وهننط المسافات البادئة لوحدنا.',
+      'اكتبي الحروف الظاهرة بالترتيب.',
+      'عند نهاية كل سطر اضغطي Enter عشان ينزل للسطر اللي بعده بالمسافات المناسبة.',
     ],
     targetCode: `public class Main {
     public static void main(String[] args) {
         System.out.println("Hello World");
     }
 }`,
-    successMessage: 'عاش يا بشمهندسة {userName}! إيدك بقت سريعة في كتابة Main.java (+30 XP)!',
-    nextButtonLabel: 'الانتقال للمرحلة 2',
+    successMessage: 'عاش يا {userName}، إيدك بدأت تاخد على كتابة Main.java (+30 XP).',
+    nextButtonLabel: 'الخطوة اللي بعدها',
   },
   stage2Fill: {
-    title: 'المرحلة 2: إكمال الكلمات السحرية',
+    title: 'Stage 2: Fill in the Blanks',
     instruction:
-      'كمّلي الـ 3 فراغات المضيئة في الكود بإيدك يا بشمهندسة {userName}.',
+      'كمّلي الـ 3 فراغات في الكود يا {userName}.',
     guidelines: [
       'الفراغ الأول: أمر الطباعة println',
       'الفراغ الثاني: النص "Hello World" بين علامتي تنصيص',
@@ -211,38 +211,38 @@ export const scene1Data = {
         code: '}',
       },
     ],
-    successMessage: 'ممتازة يا بشمهندسة {userName}! فجّرتي الـ 3 غلطات والكود بقى سليم (+50 XP)!',
-    nextButtonLabel: 'التحدي النهائي (Boss Fight)',
+    successMessage: 'تمام يا {userName}، صلّحتي الـ 3 غلطات والكود بقى سليم (+50 XP).',
+    nextButtonLabel: 'Boss Challenge',
   },
   stage4Boss: {
     fileName: 'Welcome.java',
-    title: 'المرحلة 4 (Boss Fight): تسليم مدام هناء من الصفر',
+    title: 'Boss Challenge: Welcome.java',
     guidelines: [
-      'المحرّر فاضي تماماً المرة دي — اكتبي برنامج Welcome.java كامل بإيدك!',
-      'خلي اسم الكلاس Welcome يطابق اسم الملف Welcome.java.',
+      'المحرّر فاضي المرة دي — اكتبي برنامج Welcome.java كامل من الأول.',
+      'خلي اسم الـ class هو Welcome زي اسم الملف Welcome.java.',
       'اطبعي الرسالة بالظبط: Welcome to Hana Cafe!',
     ],
     expectedClassName: 'Welcome',
     expectedOutput: 'Welcome to Hana Cafe!',
     hints: [
-      'ابدئي بـ public class Welcome { وفي الآخر }.',
+      'ابدئي بـ public class Welcome { وقفليها في الآخر بـ }.',
       'اكتبي دالة البداية: public static void main(String[] args) { ... }.',
       'جوه main اكتبي: System.out.println("Welcome to Hana Cafe!");.',
     ],
     successMessage:
-      'بطلة يا بشمهندسة {userName}! كتبتي برنامج كامل من الصفر وشغّلتي كاشير مدام هناء (+100 XP)!',
-    nextButtonLabel: 'تسليم الكاشير لمدام هناء',
+      'عاش يا {userName}، كتبتي أول برنامج كامل من الصفر وشغلتي الشاشة (+100 XP).',
+    nextButtonLabel: 'تسليم الكود',
   },
   outroDialogues: [
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'الله ينور عليكي يا بشمهندسة {userName}! الشاشة نورت وكتبت Welcome to Hana Cafe! كده الموتور دار 100%.',
+      text: 'تمام جداً يا {userName}، الشاشة اشتغلت وطبعت Welcome to Hana Cafe! كده أول خطوة خلصت.',
     },
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'استني ثانية يا بشمهندسة.. أنا جربت أطبع أول ريسيت دلوقتي بس اتفاجئت إن اسم المحل والسعر والضريبة طلعوا كلهم لازقين في بعض في سطر واحد! الحقيني في الدرس التاني بسرعة عشان الزباين!',
+      text: 'بس استني، لما جربت أطبع أول فاتورة دلوقتي لقيت اسم المحل والسعر طالعين لازقين في بعض في سطر واحد. عايزين نظبط شكل الفاتورة في الدرس الجاي.',
     },
   ],
   knowledgeChecklist: [

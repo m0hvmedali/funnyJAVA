@@ -172,7 +172,7 @@ export default function IdentifierSorterGame({ config, onComplete }) {
                 color: combo >= 3 ? palette.crust : palette.subtext,
               }}
             >
-              {combo}x {combo >= 10 ? '🔥' : '⚡'}
+              {combo}x
             </span>
           </div>
         </div>
@@ -245,7 +245,7 @@ export default function IdentifierSorterGame({ config, onComplete }) {
                 onClick={() => handleChoice(true)}
                 className="mc-btn mc-btn-grass cursor-pointer px-4 py-3.5 text-sm"
               >
-                ✅ اسم قانوني (مسموح)
+                Legal (مسموح)
               </button>
 
               <button
@@ -254,7 +254,7 @@ export default function IdentifierSorterGame({ config, onComplete }) {
                 onClick={() => handleChoice(false)}
                 className="mc-btn mc-btn-redstone cursor-pointer px-4 py-3.5 text-sm"
               >
-                ❌ اسم ممنوع (غلط)
+                Illegal (ممنوع)
               </button>
             </div>
 

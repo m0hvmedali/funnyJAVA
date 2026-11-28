@@ -120,7 +120,7 @@ export default function StringTrainGame({ onComplete }) {
       setRound('done');
       setFeedback({
         type: 'success',
-        text: 'بطلة! "Java" + 11 بتحول الرقم لنص وتلزقه في القطار: Java11 (+60 XP)!',
+        text: 'مظبوط، "Java" + 11 بتحول الرقم لنص وتضمه: Java11 (+60 XP).',
       });
     } else {
       playKeyError();
@@ -163,7 +163,7 @@ export default function StringTrainGame({ onComplete }) {
           className="mc-panel flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs font-bold"
         >
           <span style={{ color: round === 1 ? palette.yellow : palette.green }}>
-            1. قطار الضم {round !== 1 ? '✓' : ''}
+            1. Join Strings {round !== 1 ? '✓' : ''}
           </span>
           <span style={{ color: palette.surface2 }}>|</span>
           <span
@@ -176,7 +176,7 @@ export default function StringTrainGame({ onComplete }) {
                     : palette.subtext,
             }}
           >
-            2. لغز المسافة المفقودة {round === 3 || isDone ? '✓' : ''}
+            2. Missing Space {round === 3 || isDone ? '✓' : ''}
           </span>
           <span style={{ color: palette.surface2 }}>|</span>
           <span
@@ -184,7 +184,7 @@ export default function StringTrainGame({ onComplete }) {
               color: round === 3 ? palette.yellow : isDone ? palette.green : palette.subtext,
             }}
           >
-            3. تحدي اليافطة {isDone ? '✓' : ''}
+            3. Quick Check {isDone ? '✓' : ''}
           </span>
         </div>
 
@@ -197,7 +197,7 @@ export default function StringTrainGame({ onComplete }) {
             }}
           >
             <p className="text-sm font-bold" style={{ color: palette.text }}>
-              اضغطي على زرار + عشان القطار يضم العربتين ورا بعض!
+              اضغطي على + عشان تشوفي إزاي الكلمتين بيتضموا ورا بعض.
             </p>
 
             {!joinedRound1 ? (
@@ -210,7 +210,7 @@ export default function StringTrainGame({ onComplete }) {
                     color: palette.mauve,
                   }}
                 >
-                  🚂 "Hana"
+                  "Hana"
                 </span>
 
                 <button
@@ -229,7 +229,7 @@ export default function StringTrainGame({ onComplete }) {
                     color: palette.sky,
                   }}
                 >
-                  🚃 "Cafe"
+                  "Cafe"
                 </span>
               </div>
             ) : (
@@ -242,7 +242,7 @@ export default function StringTrainGame({ onComplete }) {
                   color: palette.yellow,
                 }}
               >
-                🚂🚃 "HanaCafe"
+                "HanaCafe"
               </div>
             )}
           </div>
@@ -268,7 +268,7 @@ export default function StringTrainGame({ onComplete }) {
                 "HanaCafe"
               </code>
               <p className="mt-2 text-sm font-bold" style={{ color: palette.text }}>
-                الكمبيوتر غبي ومش بيحط مسافة لوحده! نعمل إيه؟
+                الكمبيوتر مش بيحط مسافة لوحده بين الكلمتين. نعمل إيه؟
               </p>
             </div>
 
@@ -283,7 +283,7 @@ export default function StringTrainGame({ onComplete }) {
                   color: palette.green,
                 }}
               >
-                "Hana" + " " + "Cafe" (إضافة عربية مسافة فارغة)
+                "Hana" + " " + "Cafe" (إضافة مسافة بين النصين)
               </button>
 
               <button
@@ -353,7 +353,7 @@ export default function StringTrainGame({ onComplete }) {
             }}
           >
             <p className="text-base font-bold" style={{ color: palette.green }}>
-              عاش يا بشمهندسة! قطار المكعبات السحري بقى تحت أمرك (+60 XP)!
+              تمام، فهمتي دمج النصوص بعلامة + (+60 XP).
             </p>
           </div>
         )}

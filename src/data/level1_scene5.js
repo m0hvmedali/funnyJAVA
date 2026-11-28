@@ -3,7 +3,7 @@ export const scene5Data = {
     id: '#001-P5',
     clientName: 'مدام هناء',
     budget: '$500',
-    title: 'الدرس 5: بوكس الميكب (Variables & Data Types)',
+    title: 'Lesson 5: Variables & Data Types',
   },
   introDialogues: [
     {
@@ -11,19 +11,19 @@ export const scene5Data = {
       name: 'مدام هناء',
       mentorState: 'idle',
       monitorStatus: 'offline',
-      text: 'يا بشمهندسة {userName}، عايزة الكمبيوتر يحفظ بيانات كتير (أسماء، أعداد، أسعار بكسور، وصح وغلط).. هننظمهم إزاي من غير ما الدنيا تسيح على بعض؟',
+      text: 'يا {userName}، عايزين الكمبيوتر يحفظ بيانات كتير: أسماء، أعداد، أسعار بكسور، وصح وغلط. ننظمهم إزاي من غير ما الدنيا تدخل في بعض؟',
     },
     {
       speaker: 'mohamed',
       name: 'Eng. Mohamed',
       mentorState: 'happy',
       monitorStatus: 'offline',
-      text: 'بسيطة جداً! انسي الكاشير دقيقتين يا بشمهندسة.. هنلعب لعبة بوكس الميكب؛ كل خانة في البوكس هي متغير (Variable) وليها نوع (Data Type)، وهتفهميها في دقيقة واحدة باللعب!',
+      text: 'هنجربها الأول بشكل عملي في بوكس الميكب. كل خانة عبارة عن Variable وله Data Type محدد حسب نوع الحاجة اللي جواه.',
     },
   ],
   bossTask: {
     fileName: 'MakeupBag.java',
-    title: 'التحدي العملي: شنطة الميكب بتاعتك (MakeupBag.java)',
+    title: 'Boss Challenge: MakeupBag.java',
     guidelines: [
       'اعملي خانة ليب ستيك: String lipstick = "Pink";',
       'اعملي خانة بروش: int brushes = 4; وخانة سعر: double price = 150.5; وخانة ضد المية: boolean waterproof = true;',
@@ -46,19 +46,19 @@ export const scene5Data = {
       'في الآخر اطبعي القيمة بدون تنصيص: System.out.println(lipstick);',
     ],
     successMessage:
-      'عاش يا بشمهندسة {userName}! رتبتي شنطة الميكب وطبعتي لون الليب ستيك الصح (+100 XP)!',
-    nextButtonLabel: 'تسليم الكود لمدام هناء',
+      'تمام يا {userName}، عرّفتي الأنواع الأربعة وغيّرتي القيمة وطبعتيها صح (+100 XP).',
+    nextButtonLabel: 'تسليم الكود',
   },
   outroDialogues: [
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'ههههه ده طلع أسهل مما كنت متخيلة يا بشمهندسة {userName}! فهمت فكرة البوكس والـ Data Types 100% وهنطبقها علطول على الكاشير!',
+      text: 'كده فكرة الـ Variables والـ Data Types وضحت جداً يا {userName}.',
     },
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'طيب لما الزبون ياخد 3 ليب ستيك أو 3 قهوة، نخلي الكاشير يحسب الإجمالي إزاي؟',
+      text: 'طيب لو زبون خد 3 أصناف، نخلي الكاشير يحسب الإجمالي إزاي؟',
     },
   ],
   knowledgeChecklist: [

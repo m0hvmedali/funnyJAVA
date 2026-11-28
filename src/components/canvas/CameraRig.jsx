@@ -8,6 +8,10 @@ const CAMERA_PRESETS = {
     position: new THREE.Vector3(4.2, 3.3, 4.2),
     target: new THREE.Vector3(0, 1.0, -0.5),
   },
+  studioMap: {
+    position: new THREE.Vector3(0.3, 2.02, 3.08),
+    target: new THREE.Vector3(0, 1.56, -1.75),
+  },
   map: {
     position: new THREE.Vector3(0, 1.74, 2.05),
     target: new THREE.Vector3(0, 1.72, -1.65),
@@ -21,6 +25,7 @@ const CAMERA_PRESETS = {
 export default function CameraRig() {
   const isStarted = useGameStore((state) => state.isStarted);
   const viewMode = useGameStore((state) => state.viewMode);
+  const mapComputerOpen = useGameStore((state) => state.mapComputerOpen);
   const workspaceMode = useGameStore((state) => state.workspaceMode);
   const studioFocusMode = useGameStore((state) => state.studioFocusMode);
 
@@ -32,7 +37,9 @@ export default function CameraRig() {
     !isStarted || studioFocusMode
       ? 'wide'
       : viewMode === 'map'
-        ? 'map'
+        ? mapComputerOpen
+          ? 'map'
+          : 'studioMap'
         : workspaceMode === 'desk'
           ? 'desk'
           : 'wide';

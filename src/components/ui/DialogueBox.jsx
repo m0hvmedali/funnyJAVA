@@ -125,7 +125,7 @@ export default function DialogueBox({ dialogues: customDialogues, onFinish, onCo
 
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className="text-xs font-semibold" style={{ color: palette.subtext }}>
-            {!isLineComplete ? 'انقر على النص لإظهاره كاملاً' : ''}
+            {!isLineComplete ? 'اضغطي على الكلام عشان يظهر كامل' : ''}
           </span>
 
           <button
@@ -135,7 +135,7 @@ export default function DialogueBox({ dialogues: customDialogues, onFinish, onCo
               isLastLine ? 'mc-btn-grass' : 'mc-btn-water'
             }`}
           >
-            {isLastLine ? 'ابدئي تشغيل الموتور ▶' : 'التالي ◀'}
+            {isLastLine ? 'يلا نبدأ' : 'التالي'}
           </button>
         </div>
       </div>

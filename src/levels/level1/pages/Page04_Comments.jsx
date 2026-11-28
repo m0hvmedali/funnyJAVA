@@ -78,7 +78,7 @@ export default function Page04_Comments() {
       <WorkspaceLayout
         rightPanel={
           <GuidelinesPanel
-            badge="التحدي العملي — Boss Fight"
+            badge="Boss Challenge"
             title={scene4Data.bossTask.title}
             guidelines={scene4Data.bossTask.guidelines}
           />

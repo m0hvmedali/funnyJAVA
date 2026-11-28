@@ -33,10 +33,10 @@ export default function CompilerXRayLab({ onComplete }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold sm:text-lg" style={{ color: palette.text }}>
-              معمل نظارة المترجم (javac X-Ray)
+              Compiler X-Ray (javac)
             </h2>
             <p className="mt-0.5 text-xs" style={{ color: palette.subtext }}>
-              اضغطي على نظارة المترجم عشان تشوفي إزاي الكمبيوتر بيتجاهل // و /* ... */!
+              اضغطي على الزر عشان تشوفي إزاي المترجم بيتجاهل // و /* ... */.
             </p>
           </div>
 
@@ -47,17 +47,17 @@ export default function CompilerXRayLab({ onComplete }) {
               isXRay ? 'mc-btn-water' : 'mc-btn-gold'
             }`}
           >
-            {isXRay ? '🤖 نظارة المترجم (javac X-Ray)' : '👀 رؤية البشر'}
+            {isXRay ? 'javac X-Ray' : 'Human View'}
           </button>
         </div>
 
         {/* Constant Bytecode & Speed Proof Bar */}
         <div className="mc-panel flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs">
           <span style={{ color: palette.sky }}>
-            الأنواع: // سطر واحد &nbsp;|&nbsp; /* ... */ أكتر من سطر
+            // سطر واحد &nbsp;|&nbsp; /* ... */ أكتر من سطر
           </span>
           <span className="font-mono font-bold" style={{ color: palette.grass }}>
-            Speed: 100% (ثابت دائماً!)
+            Speed: 100%
           </span>
         </div>
 

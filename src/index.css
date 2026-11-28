@@ -14,7 +14,7 @@
   --mc-sky: #9EE0FF;
   --mc-gold: #FFD45C;
   --mc-redstone: #C94A38;
-  --mc-text: #FFFDF5;
+  --mc-text: #FFFFFF;
 
   --sans: system-ui, 'Segoe UI', Tahoma, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -22,7 +22,8 @@
   font: 16px/155% var(--sans);
   color: var(--mc-text);
   background-color: var(--mc-charcoal);
-  -webkit-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: subpixel-antialiased;
 }
 
 * {

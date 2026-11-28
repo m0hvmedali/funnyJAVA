@@ -38,6 +38,7 @@ function DevToolbarInner() {
   const setMonitorStatus = useGameStore((state) => state.setMonitorStatus);
   const toggleDevUnlockAll = useGameStore((state) => state.toggleDevUnlockAll);
   const setDevForceCelebration = useGameStore((state) => state.setDevForceCelebration);
+  const openLevel1Finale = useGameStore((state) => state.openLevel1Finale);
   const devQuickLogin = useGameStore((state) => state.devQuickLogin);
   const devInjectMockKnowledge = useGameStore((state) => state.devInjectMockKnowledge);
   const devResetAll = useGameStore((state) => state.devResetAll);
@@ -282,7 +283,19 @@ function DevToolbarInner() {
                     color: palette.green,
                   }}
                 >
-                  🎉 فتح نافذة الاحتفال
+                  Open Celebration
+                </button>
+                <button
+                  type="button"
+                  onClick={openLevel1Finale}
+                  className="mc-btn cursor-pointer px-2.5 py-1 font-bold text-[11px]"
+                  style={{
+                    backgroundColor: `${palette.gold}26`,
+                    borderColor: palette.gold,
+                    color: palette.gold,
+                  }}
+                >
+                  Open Level 1 Video
                 </button>
               </div>
             </div>
@@ -393,7 +406,7 @@ function DevToolbarInner() {
         onClick={() => setIsOpen((prev) => !prev)}
         className="mc-btn mc-btn-gold cursor-pointer px-3 py-1.5 font-mono text-xs"
       >
-        DEV 🛠️
+        DEV
       </button>
     </div>,
     document.body

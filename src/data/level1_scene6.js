@@ -3,7 +3,7 @@ export const scene6Data = {
     id: '#001-P6',
     clientName: 'مدام هناء',
     budget: '$500',
-    title: 'الدرس 6: لعبة الكاندي (الحساب البسيط)',
+    title: 'Lesson 6: Basic Math Operators',
   },
   introDialogues: [
     {
@@ -11,19 +11,19 @@ export const scene6Data = {
       name: 'مدام هناء',
       mentorState: 'idle',
       monitorStatus: 'offline',
-      text: 'يا بشمهندسة {userName}، عايزين الكاشير يعرف يجمع ويطرح ويضرب ويقسم لوحده زي الآلة الحاسبة بالظبط!',
+      text: 'يا {userName}، عايزين الكاشير يعرف يجمع ويطرح ويضرب ويقسم لوحده.',
     },
     {
       speaker: 'mohamed',
       name: 'Eng. Mohamed',
       mentorState: 'happy',
       monitorStatus: 'offline',
-      text: 'ده أسهل درس في الدنيا يا بشمهندسة! الكمبيوتر أشطر واحد في الحساب، بس علامة الضرب عنده * والقسمة /.. يلا نلعب لعبة الكاندي وهتلاقيها لعبة أطفال!',
+      text: 'سهلة يا {userName}. الفرق الوحيد إن علامة الضرب في Java هي * والقسمة /. يلا نجربها في التمرين الجاي.',
     },
   ],
   bossTask: {
     fileName: 'CandyCalc.java',
-    title: 'التحدي العملي: اجمعي الكاندي بالكود (CandyCalc.java)',
+    title: 'Boss Challenge: CandyCalc.java',
     guidelines: [
       'اعملي خانة اسمها total تجمعي فيها redCandy + blueCandy:\nint total = redCandy + blueCandy;',
       'اطبعي total من غير علامات تنصيص عشان نشوف المجموع (6):\nSystem.out.println(total);',
@@ -44,19 +44,19 @@ export const scene6Data = {
       'وبعدها اطبعي النتيجة بدون تنصيص: System.out.println(total);',
     ],
     successMessage:
-      'عاش يا بشمهندسة {userName}! خليتي الكمبيوتر يجمع الكاندي لوحده لأول مرة (+100 XP)!',
-    nextButtonLabel: 'تسليم الكود لمدام هناء',
+      'تمام يا {userName}، حسبتي المجموع وطبعتيه صح (+100 XP).',
+    nextButtonLabel: 'تسليم الكود',
   },
   outroDialogues: [
     {
       speaker: 'hana',
       name: 'مدام هناء',
-      text: 'برافو عليكي يا بشمهندسة {userName}! الكاشير حسب 4 + 2 = 6 في لحظة لوحده!',
+      text: 'كده تمام يا {userName}، الكاشير حسب 4 + 2 = 6 لوحده.',
     },
     {
       speaker: 'mohamed',
       name: 'Eng. Mohamed',
-      text: 'برافو! المرة الجاية هنتعلم سر صغير ومضحك لما نعمل كذا عملية حسابية مع بعض!',
+      text: 'عاش. الدرس الجاي هنشوف حاجات مهمة لما نعمل أكتر من عملية حسابية مع بعض.',
     },
   ],
   knowledgeChecklist: [

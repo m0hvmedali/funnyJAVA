@@ -102,7 +102,7 @@ export function OutroDialogue({ dialogues, onOpenCelebration }) {
               onClick={() => setIndex((prev) => prev + 1)}
               className="mc-btn mc-btn-water cursor-pointer px-5 py-2.5 text-sm"
             >
-              التالي ◀
+              التالي
             </button>
           ) : (
             <button
@@ -110,7 +110,7 @@ export function OutroDialogue({ dialogues, onOpenCelebration }) {
               onClick={onOpenCelebration}
               className="mc-btn mc-btn-grass cursor-pointer px-5 py-2.5 text-sm"
             >
-              راجعي اللي اتعلمتيه واحتفلي! 🎉
+              مراجعة وحفظ المفاهيم
             </button>
           )}
         </div>

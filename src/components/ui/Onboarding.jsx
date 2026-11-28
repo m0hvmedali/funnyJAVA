@@ -90,10 +90,10 @@ export default function Onboarding() {
             Eng. {displayName}
           </p>
           <h1 className="mt-3 text-xl font-bold" style={{ color: palette.text }}>
-            أهلاً بكِ في عالم بناء الجافا!
+            Java Studio
           </h1>
           <p className="mt-1 text-xs sm:text-sm" style={{ color: palette.subtext }}>
-            اكتبي اسمك واختاري صورتك لبناء شخصيتك المكعبة داخل الاستوديو
+            اكتبي اسمك واختاري صورة لو حابة تجهزي شخصيتك قبل ما نبدأ
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export default function Onboarding() {
               type="text"
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
-              placeholder="اكتب اسمك هنا..."
+              placeholder="اكتبي اسمك هنا..."
               required
               className="mc-input w-full px-3.5 py-2.5 text-sm"
             />
@@ -130,7 +130,7 @@ export default function Onboarding() {
               className="mc-slot flex cursor-pointer items-center justify-center px-4 py-3 text-sm font-semibold transition hover:brightness-110"
               style={{ color: palette.subtext }}
             >
-              <span>{userImage ? 'تغيير الصورة المختارة' : 'اختر صورة من جهازك'}</span>
+              <span>{userImage ? 'تغيير الصورة' : 'اختاري صورة من جهازك'}</span>
               <input
                 id="engineer-avatar"
                 type="file"
@@ -147,7 +147,7 @@ export default function Onboarding() {
           disabled={!userName.trim()}
           className="mc-btn mc-btn-grass mt-6 w-full cursor-pointer px-5 py-3 text-sm"
         >
-          دخول الاستوديو ▶
+          دخول الاستوديو
         </button>
       </form>
     </div>
