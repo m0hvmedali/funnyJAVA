@@ -5,7 +5,6 @@ import Onboarding from './components/ui/Onboarding';
 import KnowledgeVaultModal from './components/ui/KnowledgeVaultModal';
 import Level1FinaleModal from './components/ui/Level1FinaleModal';
 import MentorSideBubble from './components/ui/MentorSideBubble';
-import BackgroundMusic from './components/audio/BackgroundMusic';
 import DevToolbar from './components/dev/DevToolbar';
 import JourneyMap, { StudioMapTopBar } from './components/layout/JourneyMap';
 import Page01_EngineStart from './levels/level1/pages/Page01_EngineStart';
@@ -98,9 +97,6 @@ export default function App() {
 
       {/* Level 1 Completion Cinema Video */}
       <Level1FinaleModal />
-
-      {/* Continuous Looping Background Music (pauses while TTS speaks) */}
-      <BackgroundMusic />
 
       {/* Developer Toolbar (enabled in production by explicit exception) */}
       <DevToolbar />
