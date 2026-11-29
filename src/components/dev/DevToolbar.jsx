@@ -414,6 +414,5 @@ function DevToolbarInner() {
 }
 
 export default function DevToolbar() {
-  if (!import.meta.env.DEV) return null;
   return <DevToolbarInner />;
 }

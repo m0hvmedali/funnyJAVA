@@ -102,8 +102,8 @@ export default function App() {
       {/* Continuous Looping Background Music (pauses while TTS speaks) */}
       <BackgroundMusic />
 
-      {/* Dev-Only Toolbar */}
-      {import.meta.env.DEV && <DevToolbar />}
+      {/* Developer Toolbar (enabled in production by explicit exception) */}
+      <DevToolbar />
     </div>
   );
 }
