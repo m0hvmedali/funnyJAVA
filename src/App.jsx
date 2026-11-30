@@ -116,7 +116,18 @@ export default function App() {
   const isStarted = useGameStore((state) => state.isStarted);
   const viewMode = useGameStore((state) => state.viewMode);
   const mapComputerOpen = useGameStore((state) => state.mapComputerOpen);
+  const laptopZoomed = useGameStore((state) => state.laptopZoomed);
+  const setLaptopZoomed = useGameStore((state) => state.setLaptopZoomed);
   const studioFocusMode = useGameStore((state) => state.studioFocusMode);
+
+  useEffect(() => {
+    if (!laptopZoomed) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLaptopZoomed(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [laptopZoomed, setLaptopZoomed]);
 
   const showLessonOverlay = isStarted && viewMode === 'lesson' && !studioFocusMode;
 
@@ -135,7 +146,18 @@ export default function App() {
 
       {/* Top HUD Bar & Hover Story Bubble during Studio Map or Lesson Mode */}
       {isStarted && viewMode === 'map' && !mapComputerOpen && <StudioMapTopBar />}
-      {isStarted && viewMode === 'map' && !mapComputerOpen && <LevelStoryBubble />}
+      {isStarted && viewMode === 'map' && !mapComputerOpen && !laptopZoomed && <LevelStoryBubble />}
+      {isStarted && viewMode === 'map' && !mapComputerOpen && laptopZoomed && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4">
+          <button
+            type="button"
+            onClick={() => setLaptopZoomed(false)}
+            className="coddy-btn-primary pointer-events-auto cursor-pointer px-5 py-2.5 text-xs sm:text-sm"
+          >
+            ✕ إغلاق عرض اللابتوب والعودة للخريطة
+          </button>
+        </div>
+      )}
       {isStarted && viewMode === 'lesson' && <LevelNavigator />}
 
       {/* JourneyMap Glass Drawer (opens when clicking a 3D island or Map button) */}

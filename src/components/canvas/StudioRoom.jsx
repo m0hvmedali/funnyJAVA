@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Edges } from '@react-three/drei';
+import { Edges, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { palette } from '../../theme/palette';
 import { useGameStore } from '../../store/useGameStore';
@@ -180,8 +180,140 @@ function VoxelBrickWalls() {
   );
 }
 
+function LaptopMarqueeScreen() {
+  const { canvas, texture } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 320;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return { canvas: c, texture: tex };
+  }, []);
+
+  const lastDrawRef = useRef(0);
+
+  const texRef = useRef(texture);
+
+  useEffect(() => {
+    texRef.current = texture;
+    return () => {
+      texture.dispose();
+    };
+  }, [texture]);
+
+  useFrame((state) => {
+    const now = state.clock.elapsedTime;
+    if (now - lastDrawRef.current < 0.033) return; // ~30 FPS throttle
+    lastDrawRef.current = now;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 512;
+    const H = 320;
+
+    // 1. Dark LED background
+    ctx.fillStyle = '#120B1C';
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Subtle horizontal scanlines (opacity 0.08)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    for (let y = 0; y < H; y += 6) {
+      ctx.fillRect(0, y, W, 1);
+    }
+
+    // 3. Thin pink inner border
+    ctx.strokeStyle = '#F472B6';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+
+    // 4. Top Marquee Row (leftward)
+    const topText = '  دودو ......   ★   دودو ......   ★  ';
+    ctx.font = 'bold 34px Cairo, Tajawal, Tahoma, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#F472B6';
+    const topW = ctx.measureText(topText).width;
+    const topOffset = (now * 75) % topW;
+    for (let x = -topOffset; x < W + topW; x += topW) {
+      ctx.fillText(topText, x, 68);
+    }
+
+    // 5. Middle Row: "loading....." + thin progress bar
+    const dotCount = (Math.floor(now * 3) % 5) + 1;
+    const dots = '.'.repeat(dotCount);
+    ctx.font = 'bold 32px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#34D399';
+    ctx.fillText(`loading${dots}`, W / 2, 152);
+
+    const barW = 280;
+    const barH = 10;
+    const barX = (W - barW) / 2;
+    const barY = 186;
+    ctx.fillStyle = '#2A1B3D';
+    ctx.fillRect(barX, barY, barW, barH);
+    const prog = (now * 0.45) % 1;
+    ctx.fillStyle = '#34D399';
+    ctx.fillRect(barX, barY, barW * prog, barH);
+
+    // 6. Bottom Marquee Row (opposite direction: rightward)
+    const botText = '  دودو    دودو    🩷    دودو    دودو    🩷  ';
+    ctx.font = 'bold 32px Cairo, Tajawal, Tahoma, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FDF2F8';
+    const botW = ctx.measureText(botText).width;
+    const botOffset = (now * 75) % botW;
+    for (let x = botOffset - botW; x < W + botW; x += botW) {
+      ctx.fillText(botText, x, 252);
+    }
+
+    if (texRef.current) {
+      texRef.current.needsUpdate = true;
+    }
+  });
+
+  return (
+    <mesh position={[0, 0.18, 0.026]} raycast={() => null}>
+      <planeGeometry args={[0.44, 0.28]} />
+      <meshStandardMaterial
+        map={texture}
+        emissiveMap={texture}
+        emissive="#ffffff"
+        emissiveIntensity={1.35}
+        toneMapped={false}
+        roughness={0.3}
+      />
+    </mesh>
+  );
+}
+
+const JUDY_KEYS = [
+  { label: 'j', x: -0.135 },
+  { label: 'u', x: -0.045 },
+  { label: 'd', x: 0.045 },
+  { label: 'y', x: 0.135 },
+];
+
 function VoxelLaptop({ position = [0, 0.84, 0.14], monitorStatus = 'offline' }) {
-  const screenMatRef = useRef(null);
+  const laptopZoomed = useGameStore((state) => state.laptopZoomed);
+  const setLaptopZoomed = useGameStore((state) => state.setLaptopZoomed);
+  const viewMode = useGameStore((state) => state.viewMode);
+  const mapComputerOpen = useGameStore((state) => state.mapComputerOpen);
+  const [hovered, setHovered] = useState(false);
+
+  const canZoom = viewMode === 'map' && !mapComputerOpen && !laptopZoomed;
+
+  useEffect(() => {
+    if (!canZoom || !hovered) return undefined;
+    document.body.style.cursor = 'pointer';
+    return () => {
+      document.body.style.cursor = '';
+    };
+  }, [canZoom, hovered]);
+
   const isOffline = monitorStatus === 'offline';
   const isError = monitorStatus === 'error';
 
@@ -192,37 +324,59 @@ function VoxelLaptop({ position = [0, 0.84, 0.14], monitorStatus = 'offline' }) 
       : monitorStatus === 'online'
         ? palette.green
         : palette.blue;
-  const baseIntensity = isOffline ? 0.15 : isError ? 0.9 : 0.75;
-
-  useFrame((state) => {
-    if (!screenMatRef.current) return;
-    const { combo } = useGameStore.getState();
-    const boost = combo >= 8 ? 0.35 + Math.sin(state.clock.elapsedTime * 8) * 0.2 : 0;
-    screenMatRef.current.emissiveIntensity = baseIntensity + boost;
-  });
 
   return (
-    <group position={position}>
+    <group
+      position={position}
+      onPointerOver={(e) => {
+        if (!canZoom) return;
+        e.stopPropagation();
+        setHovered(true);
+      }}
+      onPointerOut={(e) => {
+        if (!canZoom) return;
+        e.stopPropagation();
+        setHovered(false);
+      }}
+      onClick={(e) => {
+        if (!canZoom) return;
+        e.stopPropagation();
+        setHovered(false);
+        setLaptopZoomed(true);
+      }}
+    >
       <VoxelBlock position={[0, 0.02, 0]} args={[0.52, 0.04, 0.36]} color={palette.surface2} />
-      <VoxelBlock
-        position={[0, 0.045, 0.02]}
-        args={[0.42, 0.015, 0.18]}
-        color={palette.crust}
-        emissive={palette.blue}
-        emissiveIntensity={0.35}
-      />
+
+      {/* Real 3D Keyboard with ONLY 4 separate keys: j u d y */}
+      {JUDY_KEYS.map((k) => (
+        <group key={k.label} position={[k.x, 0.048, 0.03]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.072, 0.018, 0.082]} />
+            <meshStandardMaterial color="#2A1F3D" roughness={0.6} />
+            <Edges threshold={15} color="#F472B6" />
+          </mesh>
+          <Text
+            position={[0, 0.011, 0]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            fontSize={0.042}
+            fontWeight={800}
+            anchorX="center"
+            anchorY="middle"
+            color="#FFF5FA"
+          >
+            {k.label}
+          </Text>
+        </group>
+      ))}
+
       <group position={[0, 0.04, -0.16]} rotation={[-0.28, 0, 0]}>
         <VoxelBlock position={[0, 0.18, 0]} args={[0.52, 0.36, 0.035]} color={palette.surface1} />
-        <mesh position={[0, 0.18, 0.02]}>
+        <mesh position={[0, 0.18, 0.018]} raycast={() => null}>
           <boxGeometry args={[0.44, 0.28, 0.01]} />
-          <meshToonMaterial
-            ref={screenMatRef}
-            color={screenColor}
-            emissive={screenColor}
-            emissiveIntensity={baseIntensity}
-          />
+          <meshToonMaterial color={screenColor} />
           <Edges threshold={15} color={palette.crust} />
         </mesh>
+        <LaptopMarqueeScreen />
       </group>
     </group>
   );

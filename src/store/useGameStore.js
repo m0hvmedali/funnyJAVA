@@ -37,6 +37,7 @@ export const useGameStore = create(
       workspaceMode: 'wide', // 'wide' | 'desk'
       studioFocusMode: false,
       mapComputerOpen: false,
+      laptopZoomed: false,
       hoveredLevelId: null,
 
       // DevTools State (non-persisted)
@@ -103,7 +104,9 @@ export const useGameStore = create(
 
       setActiveLevelId: (activeLevelId) => set({ activeLevelId }),
 
-      setMapComputerOpen: (mapComputerOpen) => set({ mapComputerOpen }),
+      setMapComputerOpen: (mapComputerOpen) => set({ mapComputerOpen, laptopZoomed: false }),
+
+      setLaptopZoomed: (laptopZoomed) => set({ laptopZoomed }),
 
       setHoveredLevelId: (hoveredLevelId) => set({ hoveredLevelId }),
 
