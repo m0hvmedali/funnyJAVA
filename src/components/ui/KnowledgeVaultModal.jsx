@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useGameStore } from '../../store/useGameStore';
 import { palette } from '../../theme/palette';
@@ -36,16 +36,27 @@ export default function KnowledgeVaultModal() {
     return Array.from(map.values()).sort((a, b) => a.pageId - b.pageId);
   }, [knowledgeVault, query]);
 
+  useEffect(() => {
+    if (!isVaultOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setVaultOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isVaultOpen, setVaultOpen]);
+
   if (!isVaultOpen) return null;
 
   return createPortal(
     <div
       dir="rtl"
-      className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(30, 33, 30, 0.8)' }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setVaultOpen(false);
+      }}
+      className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
     >
       <div
-        className="mc-panel-wood pointer-events-auto relative z-10 flex max-h-[85vh] w-full max-w-3xl flex-col p-6"
+        className="coddy-mirror-panel pointer-events-auto relative z-10 flex max-h-[85vh] w-full max-w-3xl flex-col p-6"
         style={{ color: palette.text }}
       >
         {/* Header */}
@@ -62,9 +73,9 @@ export default function KnowledgeVaultModal() {
           <button
             type="button"
             onClick={() => setVaultOpen(false)}
-            className="mc-btn mc-btn-stone cursor-pointer px-3.5 py-1.5 text-xs"
+            className="cursor-pointer rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#DB2777]"
           >
-            إغلاق
+            ✕ إغلاق
           </button>
         </div>
 

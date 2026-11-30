@@ -1,6 +1,7 @@
 import { Component, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Edges, Environment, Html } from '@react-three/drei';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { palette } from '../../theme/palette';
 import { useGameStore } from '../../store/useGameStore';
 import StudioRoom from './StudioRoom';
@@ -62,10 +63,14 @@ function InWorldVoxelScreen({ children }) {
         <Edges threshold={15} color={palette.crust} />
       </mesh>
 
-      {/* Grass Top Cap on Voxel Board */}
+      {/* Top Cap on Voxel Board (Obsidian-Plum with subtle pink rim) */}
       <mesh position={[0, 1.21, -0.02]}>
         <boxGeometry args={[3.92, 0.1, 0.14]} />
-        <meshToonMaterial color={palette.grass} />
+        <meshToonMaterial
+          color={palette.studioBar}
+          emissive={palette.pink}
+          emissiveIntensity={0.22}
+        />
         <Edges threshold={15} color={palette.crust} />
       </mesh>
 
@@ -84,10 +89,10 @@ function InWorldVoxelScreen({ children }) {
       >
         <div
           onWheel={handleWheel}
-          className="h-[600px] w-[1020px] overflow-hidden border-4 shadow-2xl"
+          className="h-[600px] w-[1020px] overflow-hidden rounded-2xl border shadow-2xl"
           style={{
-            backgroundColor: palette.crust,
-            borderColor: palette.darkStone,
+            backgroundColor: palette.void,
+            borderColor: 'rgba(244, 114, 182, 0.25)',
           }}
         >
           {children}
@@ -138,23 +143,31 @@ export default function Scene({ inWorldUI = null }) {
     <SceneErrorBoundary>
       <Canvas
         shadows
-        dpr={[1, 2]}
-        gl={{ antialias: true }}
+        dpr={[1, Math.min(window.devicePixelRatio || 1, 2)]}
+        frameloop="always"
+        performance={{ min: 0.8 }}
+        gl={{
+          powerPreference: 'high-performance',
+          antialias: true,
+          stencil: false,
+          depth: true,
+          alpha: false,
+        }}
         camera={{ position: [4.2, 3.3, 4.2], fov: 42, near: 0.1, far: 50 }}
       >
-        <color attach="background" args={[isLevel1FinaleOpen ? '#050605' : palette.sky]} />
-        <fog attach="fog" args={[isLevel1FinaleOpen ? '#050605' : palette.sky, 11, 24]} />
+        <color attach="background" args={[isLevel1FinaleOpen ? '#050605' : '#130E1D']} />
+        <fog attach="fog" args={[isLevel1FinaleOpen ? '#050605' : '#130E1D', 14, 30]} />
 
         <Suspense fallback={null}>
           <Environment environmentIntensity={0.45 * lightFactor} preset="city" />
         </Suspense>
 
-        <hemisphereLight args={[palette.text, palette.mantle, 0.85 * lightFactor]} />
-        <ambientLight intensity={0.4 * lightFactor} color={palette.text} />
+        <hemisphereLight args={[palette.text, palette.mantle, 1.15 * lightFactor]} />
+        <ambientLight intensity={0.54 * lightFactor} color={palette.text} />
 
         <directionalLight
-          position={[5, 7, 5]}
-          intensity={1.6 * lightFactor}
+          position={[5, 8, 5]}
+          intensity={1.75 * lightFactor}
           color={palette.text}
           castShadow
           shadow-mapSize={[2048, 2048]}
@@ -169,12 +182,17 @@ export default function Scene({ inWorldUI = null }) {
 
         <pointLight position={[0, 1.9, -0.8]} intensity={2.2 * lightFactor} distance={6.5} color={palette.blue} />
         <pointLight position={[2.8, 2.4, 2.2]} intensity={0.95 * lightFactor} distance={8} color={palette.mauve} />
+        <pointLight position={[-2.6, 2.2, 2.0]} intensity={0.45 * lightFactor} distance={9} color="#F472B6" />
 
         <StudioRoom />
         <StudioWallMap />
         <Avatars />
         <InWorldVoxelScreen>{inWorldUI}</InWorldVoxelScreen>
         <CameraRig />
+
+        <EffectComposer multisampling={4}>
+          <Bloom intensity={0.85} luminanceThreshold={1.0} mipmapBlur />
+        </EffectComposer>
       </Canvas>
     </SceneErrorBoundary>
   );

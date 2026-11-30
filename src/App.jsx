@@ -4,9 +4,13 @@ import LevelNavigator from './components/layout/LevelNavigator';
 import Onboarding from './components/ui/Onboarding';
 import KnowledgeVaultModal from './components/ui/KnowledgeVaultModal';
 import Level1FinaleModal from './components/ui/Level1FinaleModal';
+import Level2FinaleModal from './components/ui/Level2FinaleModal';
+import Level3FinaleModal from './components/ui/Level3FinaleModal';
+import RewardsGalleryPage from './components/ui/RewardsGalleryPage';
 import MentorSideBubble from './components/ui/MentorSideBubble';
 import DevToolbar from './components/dev/DevToolbar';
 import JourneyMap, { StudioMapTopBar } from './components/layout/JourneyMap';
+import LevelStoryBubble from './components/ui/LevelStoryBubble';
 import Page01_EngineStart from './levels/level1/pages/Page01_EngineStart';
 import Page02_ReceiptFormatting from './levels/level1/pages/Page02_ReceiptFormatting';
 import Page03_Identifiers from './levels/level1/pages/Page03_Identifiers';
@@ -14,6 +18,16 @@ import Page04_Comments from './levels/level1/pages/Page04_Comments';
 import Page05_VariablesAndTypes from './levels/level1/pages/Page05_VariablesAndTypes';
 import Page06_Operators from './levels/level1/pages/Page06_Operators';
 import Page08_StringConcatenation from './levels/level1/pages/Page08_StringConcatenation';
+import Page01_TalaatBank from './levels/level2/pages/Page01_TalaatBank';
+import Page02_TicketCounter from './levels/level2/pages/Page02_TicketCounter';
+import Page03_VaultCasting from './levels/level2/pages/Page03_VaultCasting';
+import Page04_AsciiElevator from './levels/level2/pages/Page04_AsciiElevator';
+import L3Station1 from './levels/level3/L3Station1';
+import L3Station2 from './levels/level3/L3Station2';
+import L3Station3 from './levels/level3/L3Station3';
+import L3Station4 from './levels/level3/L3Station4';
+import { useEffect, useState } from 'react';
+import DodoCinematicIntro from './components/ui/DodoCinematicIntro';
 import { useGameStore } from './store/useGameStore';
 import { palette } from './theme/palette';
 
@@ -42,49 +56,93 @@ function ActivePageRenderer() {
   if (activeLevelId === 1 && activePageId === 8) {
     return <Page08_StringConcatenation />;
   }
+  if (activeLevelId === 2 && activePageId === 201) {
+    return <Page01_TalaatBank />;
+  }
+  if (activeLevelId === 2 && activePageId === 202) {
+    return <Page02_TicketCounter />;
+  }
+  if (activeLevelId === 2 && activePageId === 203) {
+    return <Page03_VaultCasting />;
+  }
+  if (activeLevelId === 2 && activePageId === 204) {
+    return <Page04_AsciiElevator />;
+  }
+  if (activeLevelId === 3 && activePageId === 301) {
+    return <L3Station1 />;
+  }
+  if (activeLevelId === 3 && activePageId === 302) {
+    return <L3Station2 />;
+  }
+  if (activeLevelId === 3 && activePageId === 303) {
+    return <L3Station3 />;
+  }
+  if (activeLevelId === 3 && activePageId === 304) {
+    return <L3Station4 />;
+  }
 
   return null;
 }
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
+
+  useEffect(() => {
+    let wakeLock = null;
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch {
+        // Ignore if Wake Lock is unsupported or denied
+      }
+    };
+    requestWakeLock();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      wakeLock?.release?.().catch(() => {});
+    };
+  }, []);
+
+  const handleIntroEnter = () => {
+    setShowIntro(false);
+  };
+
   const isStarted = useGameStore((state) => state.isStarted);
   const viewMode = useGameStore((state) => state.viewMode);
   const mapComputerOpen = useGameStore((state) => state.mapComputerOpen);
-  const workspaceMode = useGameStore((state) => state.workspaceMode);
   const studioFocusMode = useGameStore((state) => state.studioFocusMode);
 
-  const showInWorldMap = isStarted && viewMode === 'map' && mapComputerOpen;
-  const showInWorldDesk =
-    isStarted && viewMode === 'lesson' && workspaceMode === 'desk' && !studioFocusMode;
-
-  const inWorldUI = showInWorldMap ? (
-    <JourneyMap />
-  ) : showInWorldDesk ? (
-    <ActivePageRenderer />
-  ) : null;
+  const showLessonOverlay = isStarted && viewMode === 'lesson' && !studioFocusMode;
 
   return (
     <div
-      className={`relative min-h-screen w-screen overflow-hidden ${
-        isStarted ? 'custom-avatar-cursor' : ''
-      }`}
+      className="relative min-h-screen w-screen overflow-hidden"
       style={{ backgroundColor: palette.crust }}
     >
-      {/* Full-Screen Voxel 3D Studio with In-World <Html transform> Display */}
-      <div className="fixed inset-0 z-0 h-screen w-screen">
-        <Scene inWorldUI={inWorldUI} />
-      </div>
+      {/* ── Cinematic Intro (every visit/refresh) ────────────────────── */}
+      {showIntro && <DodoCinematicIntro onEnter={handleIntroEnter} />}
+      {!showIntro && (
+        <div className="fixed inset-0 z-0 h-screen w-screen">
+          <Scene inWorldUI={null} />
+        </div>
+      )}
 
-      {/* Top HUD Bar during Studio Map or Lesson Mode */}
+      {/* Top HUD Bar & Hover Story Bubble during Studio Map or Lesson Mode */}
       {isStarted && viewMode === 'map' && !mapComputerOpen && <StudioMapTopBar />}
+      {isStarted && viewMode === 'map' && !mapComputerOpen && <LevelStoryBubble />}
       {isStarted && viewMode === 'lesson' && <LevelNavigator />}
 
-      {/* Onboarding or Wide-Mode Dialogue Overlays */}
-      {!isStarted ? (
-        <Onboarding />
-      ) : (
-        viewMode === 'lesson' && workspaceMode === 'wide' && <ActivePageRenderer />
-      )}
+      {/* JourneyMap Glass Drawer (opens when clicking a 3D island or Map button) */}
+      {isStarted && viewMode === 'map' && mapComputerOpen && <JourneyMap />}
+
+      {/* Onboarding or Native HiDPI 2D Lesson Overlays */}
+      {!isStarted ? <Onboarding /> : showLessonOverlay && <ActivePageRenderer />}
 
       {/* Persistent Knowledge Vault Modal */}
       {isStarted && <KnowledgeVaultModal />}
@@ -95,8 +153,13 @@ export default function App() {
       {/* 3D Floating Voxel Avatar Cursor Layer */}
       {isStarted && <AvatarCursorLayer />}
 
-      {/* Level 1 Completion Cinema Video */}
+      {/* Level 1, Level 2 & Level 3 Completion Cinema Videos */}
       <Level1FinaleModal />
+      <Level2FinaleModal />
+      <Level3FinaleModal />
+
+      {/* Rewards & Certificates Showcase */}
+      <RewardsGalleryPage />
 
       {/* Developer Toolbar (enabled in production by explicit exception) */}
       <DevToolbar />

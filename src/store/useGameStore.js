@@ -37,14 +37,23 @@ export const useGameStore = create(
       workspaceMode: 'wide', // 'wide' | 'desk'
       studioFocusMode: false,
       mapComputerOpen: false,
+      hoveredLevelId: null,
 
       // DevTools State (non-persisted)
       devUnlockAll: false,
       devForceCelebration: false,
 
-      // Level 1 Completion Finale Video State
+      // Level 1, Level 2 & Level 3 Completion Finale Video State
       level1FinaleWatched: false,
       isLevel1FinaleOpen: false,
+      level2FinaleWatched: false,
+      isLevel2FinaleOpen: false,
+      level3FinaleWatched: false,
+      isLevel3FinaleOpen: false,
+
+      // Rewards & Certificates Gallery State
+      isRewardsGalleryOpen: false,
+      rewardsGalleryLevelId: 1,
 
       // In-Session IDE Attempt & Progressive Hint Tracking (non-persisted)
       ideSessions: {},
@@ -92,7 +101,11 @@ export const useGameStore = create(
           ...(viewMode === 'map' ? { mapComputerOpen: false } : {}),
         }),
 
+      setActiveLevelId: (activeLevelId) => set({ activeLevelId }),
+
       setMapComputerOpen: (mapComputerOpen) => set({ mapComputerOpen }),
+
+      setHoveredLevelId: (hoveredLevelId) => set({ hoveredLevelId }),
 
       setVaultOpen: (isVaultOpen) => set({ isVaultOpen }),
 
@@ -222,6 +235,36 @@ export const useGameStore = create(
           studioFocusMode: false,
         })),
 
+      openLevel2Finale: () => set({ isLevel2FinaleOpen: true }),
+
+      closeLevel2Finale: (markWatched = true) =>
+        set((state) => ({
+          isLevel2FinaleOpen: false,
+          level2FinaleWatched: markWatched ? true : state.level2FinaleWatched,
+          viewMode: 'map',
+          mapComputerOpen: false,
+          studioFocusMode: false,
+        })),
+
+      openLevel3Finale: () => set({ isLevel3FinaleOpen: true }),
+
+      closeLevel3Finale: (markWatched = true) =>
+        set((state) => ({
+          isLevel3FinaleOpen: false,
+          level3FinaleWatched: markWatched ? true : state.level3FinaleWatched,
+          viewMode: 'map',
+          mapComputerOpen: false,
+          studioFocusMode: false,
+        })),
+
+      openRewardsGallery: (levelId) =>
+        set((state) => ({
+          isRewardsGalleryOpen: true,
+          rewardsGalleryLevelId: levelId ?? state.activeLevelId ?? 1,
+        })),
+
+      closeRewardsGallery: () => set({ isRewardsGalleryOpen: false }),
+
       devQuickLogin: () =>
         set({
           userName: 'Judy',
@@ -320,6 +363,7 @@ export const useGameStore = create(
         knowledgeVault: state.knowledgeVault,
         soundEnabled: state.soundEnabled,
         level1FinaleWatched: state.level1FinaleWatched,
+        level2FinaleWatched: state.level2FinaleWatched,
       }),
     }
   )

@@ -11,108 +11,66 @@ export default function ClientHUD() {
   const clampedProgress = Math.max(0, Math.min(100, masteryProgress));
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-3 p-4">
-      {/* Player Card */}
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex justify-center p-3 sm:p-4">
       <div
-        className="pointer-events-auto flex items-center gap-3 rounded-full border py-1.5 pl-2 pr-4 shadow-xl backdrop-blur-xl"
-        style={{
-          backgroundColor: `${palette.base}cc`,
-          borderColor: `${palette.surface2}80`,
-        }}
+        className="coddy-mirror-panel pointer-events-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2"
+        style={{ color: palette.text }}
       >
-        <div
-          className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border"
-          style={{
-            backgroundColor: palette.surface0,
-            borderColor: palette.blue,
-          }}
-        >
-          {userImage ? (
-            <img
-              src={userImage}
-              alt={`Eng. ${userName}`}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="text-sm font-bold" style={{ color: palette.blue }}>
-              {userName.charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
-        <span
-          className="text-sm font-semibold tracking-wide"
-          style={{ color: palette.text }}
-        >
-          Eng. {userName}
-        </span>
-      </div>
-
-      {/* Active Contract Card */}
-      <div
-        dir="rtl"
-        className="pointer-events-auto flex flex-wrap items-center gap-2.5 rounded-full border px-4 py-2 text-xs shadow-xl backdrop-blur-xl"
-        style={{
-          backgroundColor: `${palette.base}cc`,
-          borderColor: `${palette.surface2}80`,
-          color: palette.text,
-        }}
-      >
-        <span
-          className="rounded-full px-2.5 py-0.5 font-bold"
-          style={{
-            backgroundColor: `${palette.mauve}26`,
-            color: palette.mauve,
-          }}
-        >
-          Ticket {ticket.id}
-        </span>
-        <span style={{ color: palette.surface2 }}>|</span>
-        <span className="font-semibold" style={{ color: palette.text }}>
-          {ticket.clientName}
-        </span>
-        <span style={{ color: palette.surface2 }}>|</span>
-        <span
-          className="font-bold"
-          style={{ color: palette.green }}
-        >
-          {ticket.budget}
-        </span>
-        <span style={{ color: palette.surface2 }}>|</span>
-        <span style={{ color: palette.subtext }}>{ticket.title}</span>
-      </div>
-
-      {/* Mastery Progress Bar */}
-      <div
-        className="pointer-events-auto flex min-w-[200px] items-center gap-3 rounded-full border px-4 py-2 shadow-xl backdrop-blur-xl"
-        style={{
-          backgroundColor: `${palette.base}cc`,
-          borderColor: `${palette.surface2}80`,
-        }}
-      >
-        <span
-          className="text-xs font-semibold"
-          style={{ color: palette.subtext }}
-        >
-          Mastery
-        </span>
-        <div
-          className="h-2 flex-1 overflow-hidden rounded-full"
-          style={{ backgroundColor: palette.crust }}
-        >
+        {/* Player Pill */}
+        <div className="flex items-center gap-2.5">
           <div
-            className="h-full rounded-full transition-all duration-300"
-            style={{
-              width: `${clampedProgress}%`,
-              background: `linear-gradient(90deg, ${palette.blue}, ${palette.green})`,
-            }}
-          />
+            className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-[#F472B6]/40"
+            style={{ backgroundColor: palette.base }}
+          >
+            {userImage ? (
+              <img
+                src={userImage}
+                alt={`Eng. ${userName}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="text-xs font-bold" style={{ color: palette.pink }}>
+                {userName.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+          <span className="text-xs font-semibold tracking-wide text-[#FDF2F8] sm:text-sm">
+            Eng. {userName}
+          </span>
         </div>
-        <span
-          className="text-xs font-bold tabular-nums"
-          style={{ color: palette.sky }}
-        >
-          {clampedProgress}%
-        </span>
+
+        <span className="hidden h-5 w-px bg-white/10 md:inline-block" />
+
+        {/* Active Contract Info */}
+        <div dir="rtl" className="flex flex-wrap items-center gap-2.5 text-xs">
+          <span className="rounded-full border border-[#F472B6]/30 bg-[#F472B6]/10 px-2.5 py-0.5 font-semibold text-[#FBCFE8]">
+            Ticket {ticket.id}
+          </span>
+          <span className="h-4 w-px bg-white/10" />
+          <span className="font-semibold text-[#FDF2F8]">{ticket.clientName}</span>
+          <span className="h-4 w-px bg-white/10" />
+          <span className="font-bold text-[#34D399]">{ticket.budget}</span>
+          <span className="h-4 w-px bg-white/10" />
+          <span style={{ color: palette.subtext }}>{ticket.title}</span>
+        </div>
+
+        <span className="hidden h-5 w-px bg-white/10 md:inline-block" />
+
+        {/* Mastery Progress Bar */}
+        <div className="flex min-w-[180px] items-center gap-2.5">
+          <span className="text-xs font-semibold" style={{ color: palette.subtext }}>
+            Mastery
+          </span>
+          <div className="mc-progress-track h-2 flex-1 overflow-hidden">
+            <div
+              className="mc-progress-fill h-full transition-all duration-300"
+              style={{ width: `${clampedProgress}%` }}
+            />
+          </div>
+          <span className="font-mono text-xs font-bold tabular-nums text-[#FBCFE8]">
+            {clampedProgress}%
+          </span>
+        </div>
       </div>
     </header>
   );

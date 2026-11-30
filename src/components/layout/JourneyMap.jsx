@@ -1,121 +1,49 @@
+import { useEffect } from 'react';
 import { useGameStore } from '../../store/useGameStore';
 import { LEVELS_REGISTRY } from '../../levels/levelsRegistry';
 import { palette } from '../../theme/palette';
-import {
-  LEVEL1_FINALE_DOWNLOAD_NAME,
-  LEVEL1_FINALE_VIDEO_SRC,
-} from '../ui/Level1FinaleModal';
+import { FloatingGameHUD } from './LevelNavigator';
 
 export function StudioMapTopBar() {
-  const userName = useGameStore((state) => state.userName);
-  const userImage = useGameStore((state) => state.userImage);
-  const xp = useGameStore((state) => state.xp);
-  const streak = useGameStore((state) => state.streak);
-  const soundEnabled = useGameStore((state) => state.soundEnabled);
-  const knowledgeVault = useGameStore((state) => state.knowledgeVault);
+  return <FloatingGameHUD isLessonView={false} />;
+}
+
+export function MapHoverStatusBar() {
+  const hoveredLevelId = useGameStore((state) => state.hoveredLevelId);
   const completedPages = useGameStore((state) => state.completedPages);
-  const level1FinaleWatched = useGameStore((state) => state.level1FinaleWatched);
-  const setVaultOpen = useGameStore((state) => state.setVaultOpen);
-  const setMapComputerOpen = useGameStore((state) => state.setMapComputerOpen);
-  const toggleSound = useGameStore((state) => state.toggleSound);
-  const openLevel1Finale = useGameStore((state) => state.openLevel1Finale);
+  const devUnlockAll = useGameStore((state) => state.devUnlockAll);
 
-  const level1Pages = LEVELS_REGISTRY[0]?.pages || [];
-  const level1Completed =
-    level1Pages.length > 0 && level1Pages.every((page) => completedPages.includes(page.id));
-  const canAccessFinale = level1Completed || level1FinaleWatched;
+  if (!hoveredLevelId) return null;
 
-  const displayName = userName.trim() || 'Developer';
+  const level = LEVELS_REGISTRY.find((l) => l.id === hoveredLevelId);
+  if (!level) return null;
+
+  const isOpen = level.unlocked || devUnlockAll;
+  const totalCount = level.pages.length;
+  const completedCount = level.pages.filter((p) => completedPages.includes(p.id)).length;
 
   return (
-    <header
-      dir="rtl"
-      className="mc-panel-wood fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between gap-2 px-3 sm:px-5"
-    >
-      <div className="flex items-center gap-2.5">
-        <div
-          className="mc-slot flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden"
-          style={{ borderColor: palette.grass }}
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+      <div
+        dir="ltr"
+        className="coddy-mirror-panel flex items-center gap-3 !rounded-full px-4 py-1.5 text-xs font-bold shadow-xl"
+      >
+        <span
+          className="inline-block h-2 w-2 rounded-full"
+          style={{ backgroundColor: isOpen ? '#34D399' : '#94A3B8' }}
+        />
+        <span className="font-mono text-[#FBCFE8]">LVL {level.id}</span>
+        <span className="h-3.5 w-px bg-white/15" />
+        <span className="text-[#FFF5FA]">{level.title.replace(/^Level \d+:\s*/, '')}</span>
+        <span className="h-3.5 w-px bg-white/15" />
+        <span
+          className="font-mono text-[11px]"
+          style={{ color: isOpen ? '#34D399' : '#DFCFE8' }}
         >
-          {userImage ? (
-            <img
-              src={userImage}
-              alt={`Eng. ${displayName}`}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="font-mono text-xs font-bold" style={{ color: palette.grass }}>
-              {displayName.charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
-        <span className="text-xs font-bold sm:text-sm" style={{ color: palette.text }}>
-          Eng. {displayName}
-        </span>
-        <span className="hidden text-xs sm:inline-block" style={{ color: palette.subtext }}>
-          اختاري Level 1 من الخريطة اللي وراكي
+          {isOpen ? `OPEN • ${completedCount}/${totalCount}` : 'LOCKED'}
         </span>
       </div>
-
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setMapComputerOpen(true)}
-          className="mc-btn mc-btn-grass cursor-pointer px-3 py-1 text-xs"
-        >
-          Open Level 1
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setVaultOpen(true)}
-          className="mc-btn mc-btn-gold cursor-pointer px-2.5 py-1 text-xs"
-        >
-          Knowledge Vault ({knowledgeVault.length})
-        </button>
-
-        {canAccessFinale && (
-          <>
-            <button
-              type="button"
-              onClick={openLevel1Finale}
-              className="mc-btn mc-btn-grass cursor-pointer px-2.5 py-1 text-xs"
-            >
-              إعادة الفيديو
-            </button>
-            <a
-              href={LEVEL1_FINALE_VIDEO_SRC}
-              download={LEVEL1_FINALE_DOWNLOAD_NAME}
-              className="mc-btn mc-btn-water inline-flex items-center cursor-pointer px-2.5 py-1 text-xs no-underline"
-            >
-              تحميل الفيديو
-            </a>
-          </>
-        )}
-
-        <button
-          type="button"
-          onClick={toggleSound}
-          className="mc-btn mc-btn-stone cursor-pointer px-2.5 py-1 text-xs"
-        >
-          {soundEnabled ? 'Sound ON' : 'Muted'}
-        </button>
-
-        <span
-          className="mc-badge px-2.5 py-1 font-mono text-xs font-bold"
-          style={{ backgroundColor: palette.crust, color: palette.yellow }}
-        >
-          {xp} XP
-        </span>
-
-        <span
-          className="mc-badge hidden px-2.5 py-1 font-mono text-xs font-bold sm:inline-block"
-          style={{ backgroundColor: palette.crust, color: palette.sky }}
-        >
-          {streak} Streak
-        </span>
-      </div>
-    </header>
+    </div>
   );
 }
 
@@ -126,27 +54,45 @@ export default function JourneyMap() {
   const streak = useGameStore((state) => state.streak);
   const completedPages = useGameStore((state) => state.completedPages);
   const knowledgeVault = useGameStore((state) => state.knowledgeVault);
-  const level1FinaleWatched = useGameStore((state) => state.level1FinaleWatched);
+  const activeLevelId = useGameStore((state) => state.activeLevelId);
   const devUnlockAll = useGameStore((state) => state.devUnlockAll);
   const setActivePage = useGameStore((state) => state.setActivePage);
+  const setActiveLevelId = useGameStore((state) => state.setActiveLevelId);
   const setVaultOpen = useGameStore((state) => state.setVaultOpen);
   const setMapComputerOpen = useGameStore((state) => state.setMapComputerOpen);
-  const openLevel1Finale = useGameStore((state) => state.openLevel1Finale);
+  const openRewardsGallery = useGameStore((state) => state.openRewardsGallery);
 
   const displayName = userName.trim() || 'Developer';
-  const activeLevel = LEVELS_REGISTRY[0];
+  const unlockedLevels = LEVELS_REGISTRY.filter((lvl) => lvl.unlocked || devUnlockAll);
+  const activeLevel =
+    LEVELS_REGISTRY.find((lvl) => lvl.id === activeLevelId && (lvl.unlocked || devUnlockAll)) ||
+    LEVELS_REGISTRY[0];
   const totalLessons = activeLevel.pages.length;
   const completedCount = activeLevel.pages.filter((p) => completedPages.includes(p.id)).length;
   const progressPct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
-  const canAccessFinale = (totalLessons > 0 && completedCount === totalLessons) || level1FinaleWatched;
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMapComputerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setMapComputerOpen]);
 
   return (
     <div
       dir="rtl"
-      className="h-full w-full overflow-y-auto p-4 sm:p-5"
-      style={{ backgroundColor: palette.mantle, color: palette.text }}
+      className="fixed inset-0 z-40 flex justify-end bg-black/50 p-3 backdrop-blur-sm sm:p-5"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setMapComputerOpen(false);
+      }}
     >
-      <div className="mx-auto max-w-4xl space-y-3.5">
+      <div
+        className="coddy-mirror-panel flex h-full w-full max-w-2xl flex-col overflow-y-auto p-4 sm:p-5"
+        style={{ color: palette.text }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="space-y-3.5">
         {/* Top Computer Bar */}
         <header className="mc-panel-wood flex flex-wrap items-center justify-between gap-3 p-3.5">
           <div className="flex items-center gap-3">
@@ -186,29 +132,18 @@ export default function JourneyMap() {
             </button>
             <button
               type="button"
+              onClick={() => openRewardsGallery(activeLevel.id)}
+              className="cursor-pointer rounded-lg border border-[#F472B6]/40 bg-[#F472B6]/10 px-3.5 py-1.5 text-xs font-semibold text-[#FDF2F8] transition-all duration-200 hover:border-[#F472B6]/70 hover:bg-[#F472B6]/20"
+            >
+              🏆 الجوائز والشهادات
+            </button>
+            <button
+              type="button"
               onClick={() => setVaultOpen(true)}
-              className="mc-btn mc-btn-gold cursor-pointer px-3.5 py-1.5 text-xs"
+              className="mc-btn mc-btn-water cursor-pointer px-3.5 py-1.5 text-xs"
             >
               Knowledge Vault ({knowledgeVault.length})
             </button>
-            {canAccessFinale && (
-              <>
-                <button
-                  type="button"
-                  onClick={openLevel1Finale}
-                  className="mc-btn mc-btn-grass cursor-pointer px-3 py-1.5 text-xs"
-                >
-                  إعادة الفيديو
-                </button>
-                <a
-                  href={LEVEL1_FINALE_VIDEO_SRC}
-                  download={LEVEL1_FINALE_DOWNLOAD_NAME}
-                  className="mc-btn mc-btn-water inline-flex items-center cursor-pointer px-3 py-1.5 text-xs no-underline"
-                >
-                  تحميل الفيديو
-                </a>
-              </>
-            )}
             <span
               className="mc-badge px-3 py-1.5 font-mono text-xs font-bold"
               style={{ backgroundColor: palette.crust, color: palette.yellow }}
@@ -224,14 +159,35 @@ export default function JourneyMap() {
           </div>
         </header>
 
-        {/* Level 1 Quest Card */}
+        {/* Unlocked Level Switcher Tabs */}
+        {unlockedLevels.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {unlockedLevels.map((lvl) => {
+              const isSelected = lvl.id === activeLevel.id;
+              return (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  onClick={() => setActiveLevelId(lvl.id)}
+                  className={`mc-btn cursor-pointer px-3.5 py-1.5 text-xs ${
+                    isSelected ? 'mc-btn-grass' : 'mc-btn-stone'
+                  }`}
+                >
+                  Level {lvl.id}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Active Level Quest Card */}
         <div className="mc-panel-grass p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span
                 dir="ltr"
                 className="mc-badge inline-block px-2.5 py-0.5 font-mono text-xs font-bold"
-                style={{ backgroundColor: palette.water, color: palette.text }}
+                style={{ backgroundColor: palette.pink, color: palette.crust }}
               >
                 Level {activeLevel.id}
               </span>
@@ -287,9 +243,9 @@ export default function JourneyMap() {
                       backgroundColor: isCompleted
                         ? palette.grass
                         : isUnlocked
-                          ? palette.water
+                          ? palette.pink
                           : palette.crust,
-                      color: isCompleted ? palette.crust : palette.text,
+                      color: isCompleted || isUnlocked ? palette.crust : palette.text,
                     }}
                   >
                     {isCompleted ? '✓' : idx + 1}
@@ -342,6 +298,7 @@ export default function JourneyMap() {
               </div>
             );
           })}
+        </div>
         </div>
       </div>
     </div>

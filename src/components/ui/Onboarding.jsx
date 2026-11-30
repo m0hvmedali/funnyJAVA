@@ -53,8 +53,8 @@ export default function Onboarding() {
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-20 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(30, 33, 30, 0.72)' }}
+      className="fixed inset-0 z-20 flex items-center justify-center p-4 backdrop-blur-md"
+      style={{ backgroundColor: 'rgba(22, 17, 28, 0.82)' }}
     >
       <form
         onSubmit={handleSubmit}
@@ -111,7 +111,7 @@ export default function Onboarding() {
               type="text"
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
-              placeholder="اكتبي اسمك هنا..."
+              placeholder="دودو..."
               required
               className="mc-input w-full px-3.5 py-2.5 text-sm"
             />
@@ -145,7 +145,7 @@ export default function Onboarding() {
         <button
           type="submit"
           disabled={!userName.trim()}
-          className="mc-btn mc-btn-grass mt-6 w-full cursor-pointer px-5 py-3 text-sm"
+          className="mc-btn mc-btn-pink mt-6 w-full cursor-pointer px-5 py-3 text-sm"
         >
           دخول الاستوديو
         </button>

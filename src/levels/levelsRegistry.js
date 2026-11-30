@@ -1,10 +1,16 @@
 export const LEVELS_REGISTRY = [
   {
     id: 1,
-    title: 'Level 1: Java Basics',
-    subtitle: 'Hana Cafe System ($500)',
+    title: 'كافيه طنط هناء',
+    shortName: 'Java Basics',
+    topic: 'Java Basics',
+    modelUrl: '/models/lvl1.glb',
+    status: 'completed',
     unlocked: true,
-    biome: 'grass',
+    biome: 'cafe',
+    story:
+      '«طنط هناء محتاسة في حسابات الكافيه والمينيو! ساعديها ترتّب الطلبات والأسعار بأساسيات الجافا والمتغيرات.»',
+    subtitle: 'Hana Cafe System ($500)',
     pages: [
       {
         id: 1,
@@ -52,50 +58,116 @@ export const LEVELS_REGISTRY = [
   },
   {
     id: 2,
-    title: 'Level 2: Conditions & Logic',
-    subtitle: 'if / else & Comparisons',
-    unlocked: false,
-    biome: 'stone',
-    pages: [],
+    title: 'بنك طلعت بن عم طلعت',
+    shortName: 'Bank Logic',
+    topic: 'Shortcuts, Casting & ASCII',
+    modelUrl: '/models/lvl2.glb',
+    status: 'inProgress',
+    unlocked: true,
+    biome: 'bank',
+    story:
+      '«الساعة 2 الفجر ولجنة التفتيش جاية الصبح! انقذي أستاذ طلعت باختصارات الكود وخزنة القروش وبرج الـ ASCII.»',
+    subtitle: 'Bank Elevator, ++/-- & +=',
+    pages: [
+      {
+        id: 201,
+        title: 'المحطة 1: أسانسير البنك ومحفظة طلعت (++/-- و +=)',
+        description:
+          'اختصارات الزيادة والنقصان ++/-- ومحفظة += -= *= /= %= وسر الأقواس على اليمين.',
+        implemented: true,
+      },
+      {
+        id: 202,
+        title: 'المحطة 2: خناقة شباك التذاكر (++x مقابل x++)',
+        description:
+          'الفرق بين Pre و Post (++x و x++ و --x و x--) ومن اللي بيتنفذ الأول على الشباك.',
+        implemented: true,
+      },
+      {
+        id: 203,
+        title: 'المحطة 3: خزنة الكوباية والجردل (Type Casting)',
+        description:
+          'التوسيع التلقائي Widening والتضييق الإجباري Narrowing ومقص القروش وأولوية الـ Cast.',
+        implemented: true,
+      },
+      {
+        id: 204,
+        title: 'المحطة 4: أسانسير برج الـ ASCII السري (char & ASCII)',
+        description:
+          'التعامل مع الحروف char وأرقام الـ ASCII وكارت التحويل (char) وحيل ±32 و - \'0\'.',
+        implemented: true,
+      },
+    ],
   },
   {
     id: 3,
-    title: 'Level 3: Loops & Repetition',
-    subtitle: 'for & while Loops',
-    unlocked: false,
-    biome: 'stone',
-    pages: [],
+    title: 'ملايكة الرحمة',
+    shortName: 'Scanner & Math',
+    topic: 'Scanner & Math Class',
+    modelUrl: '/models/lvl3.glb',
+    status: 'inProgress',
+    unlocked: true,
+    biome: 'hospital',
+    story:
+      '«شيفت طوارئ في المستشفى! الممرضات محتاجين سيستم ذكي يستقبل بيانات المرضى ويحسب الجرعات بدقة بالـ Scanner والـ Math.»',
+    subtitle: 'Smart Hospital Simulator (Scanner & Math)',
+    pages: [
+      {
+        id: 301,
+        title: 'المحطة 1: توصيل لوحة المفاتيح وبطاقة الطاقم (import, new Object & Scanner)',
+        description:
+          'استدعاء مكتبة Scanner، إنشاء أوبجكت جديد، وقراءة الاسم والحرف والعمر والراتب.',
+        implemented: true,
+      },
+      {
+        id: 302,
+        title: 'المحطة 2: تجهيز الأقسام ومنحدر الإسعاف (nextInt, nextDouble & Hypotenuse)',
+        description:
+          'قراءة الأرقام الصحيحة والعشرية وحساب وتر مهبط الإسعاف بدوال Math.sqrt و Math.pow.',
+        implemented: true,
+      },
+      {
+        id: 303,
+        title: 'المحطة 3: مختبر الأجهزة الحيوية (Math Class)',
+        description:
+          'معايرة شاشة العناية المركزة بدوال abs, ceil, floor, round, min, max, pow, sqrt.',
+        implemented: true,
+      },
+      {
+        id: 304,
+        title: 'المحطة 4: صيدلية الجرعات (Type Casting)',
+        description:
+          'ضبط الجرعات الدقيقة بـ (double) وحذف الكسور بـ (int) وتكامل Scanner و Math.',
+        implemented: true,
+      },
+    ],
   },
   {
     id: 4,
-    title: 'Level 4: Methods',
-    subtitle: 'Reusable Code Blocks',
+    title: 'زين بيه قبض على أخوه.. زين بيه طبّق العدل',
+    shortName: 'If Statements',
+    topic: 'If Statements',
+    modelUrl: '/models/lvl4.glb',
+    status: 'locked',
     unlocked: false,
-    biome: 'stone',
+    biome: 'justice',
+    story:
+      '«قضية غامضة ومفيش واسطة! البسي بدلة المحقق مع زين بيه وطبّقي القانون والقرارات الحاسمة بالـ If Conditions.»',
+    subtitle: 'If Conditions & Decisions',
     pages: [],
   },
   {
     id: 5,
-    title: 'Level 5: Arrays & Data Lists',
-    subtitle: 'Storing Collections',
+    title: 'الخواجة',
+    shortName: 'Switch',
+    topic: 'Switch Statement',
+    modelUrl: '/models/lvl5.glb',
+    status: 'locked',
     unlocked: false,
-    biome: 'stone',
-    pages: [],
-  },
-  {
-    id: 6,
-    title: 'Level 6: Classes & Objects',
-    subtitle: 'OOP Foundations',
-    unlocked: false,
-    biome: 'snow',
-    pages: [],
-  },
-  {
-    id: 7,
-    title: 'Level 7: Final Java Project',
-    subtitle: 'Mastery Summit',
-    unlocked: false,
-    biome: 'gold',
+    biome: 'antiques',
+    story:
+      '«الخواجة فاتح ورشة الأنتيكات والتحف النادرة، والاختيارات كتير ومتشعبة! رتّبي له كل حاجة بشياكة الـ Switch.»',
+    subtitle: 'Switch Statement',
     pages: [],
   },
 ];

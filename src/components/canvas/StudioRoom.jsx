@@ -102,32 +102,25 @@ function VoxelBlock({
 }
 
 function VoxelGridFloor() {
-  const tiles = useMemo(() => {
-    const list = [];
-    for (let x = -3; x <= 4; x += 1) {
-      for (let z = -3; z <= 4; z += 1) {
-        const isAlt = (x + z) % 2 === 0;
-        list.push({
-          key: `${x}_${z}`,
-          position: [x, -0.1, z],
-          color: isAlt ? palette.grass : palette.darkGrass,
-        });
-      }
-    }
-    return list;
-  }, []);
-
   return (
     <group>
-      {tiles.map((tile) => (
-        <VoxelBlock
-          key={tile.key}
-          position={tile.position}
-          args={[0.98, 0.2, 0.98]}
-          color={tile.color}
-          castShadow={false}
-        />
-      ))}
+      {/* Expanded Luxury Dark Plum-Obsidian Floor (blends seamlessly into fog) */}
+      <mesh position={[0, -0.05, 0.5]} receiveShadow>
+        <boxGeometry args={[28, 0.1, 28]} />
+        <meshStandardMaterial color="#130E1D" roughness={0.85} metalness={0.1} />
+      </mesh>
+      {/* Subtle Pink-Tinted Grid Lines */}
+      <gridHelper
+        args={[28, 42, '#F472B6', '#F472B6']}
+        position={[0, 0.002, 0.5]}
+        onUpdate={(self) => {
+          const mats = Array.isArray(self.material) ? self.material : [self.material];
+          mats.forEach((m) => {
+            m.transparent = true;
+            m.opacity = 0.12;
+          });
+        }}
+      />
     </group>
   );
 }
@@ -280,33 +273,39 @@ export default function StudioRoom() {
       <VoxelGridFloor />
       <VoxelBrickWalls />
 
-      {/* Voxel Area Rug (Sand & Oak) */}
+      {/* Voxel Area Rug behind characters */}
       <VoxelBlock
-        position={[0, 0.02, -0.2]}
-        args={[4.4, 0.04, 3.2]}
+        position={[0, 0.02, -1.65]}
+        args={[4.4, 0.04, 2.3]}
         color={palette.sand}
         castShadow={false}
       />
 
-      {/* Back Voxel Shelves positioned to frame the 3D Wall Map cleanly */}
-      <VoxelShelfWithJars position={[-2.95, 1.85, -3.25]} />
-      <VoxelShelfWithJars position={[2.95, 1.85, -3.25]} />
+      {/* Back Voxel Shelves positioned to frame the background studio */}
+      <VoxelShelfWithJars position={[-2.45, 1.95, -3.25]} />
+      <VoxelShelfWithJars position={[2.45, 1.95, -3.25]} />
 
-      {/* Wooden Voxel Cashier Desk */}
-      <group position={[0, 0, -1.2]}>
-        <VoxelBlock position={[0, 0.78, 0]} args={[3.1, 0.12, 1.2]} color={palette.wood} />
-        <VoxelBlock position={[0, 0.68, 0.56]} args={[3.1, 0.08, 0.08]} color={palette.grass} />
-        <VoxelBlock position={[-1.38, 0.36, 0]} args={[0.18, 0.72, 1.0]} color={palette.dirt} />
-        <VoxelBlock position={[1.38, 0.36, 0]} args={[0.18, 0.72, 1.0]} color={palette.dirt} />
+      {/* Wooden Voxel Cashier Desk moved to background behind avatars */}
+      <group position={[0, 0, -2.35]}>
+        <VoxelBlock position={[0, 0.78, 0]} args={[3.1, 0.12, 1.1]} color={palette.wood} />
+        <VoxelBlock
+          position={[0, 0.68, 0.51]}
+          args={[3.1, 0.08, 0.08]}
+          color={palette.studioBar}
+          emissive={palette.pink}
+          emissiveIntensity={0.22}
+        />
+        <VoxelBlock position={[-1.38, 0.36, 0]} args={[0.18, 0.72, 0.92]} color={palette.dirt} />
+        <VoxelBlock position={[1.38, 0.36, 0]} args={[0.18, 0.72, 0.92]} color={palette.dirt} />
 
-        <VoxelLaptop position={[0, 0.84, 0.12]} monitorStatus={monitorStatus} />
+        <VoxelLaptop position={[0, 0.84, 0.08]} monitorStatus={monitorStatus} />
         <CarvedDeskNameplate position={[-0.84, 0.842, 0.02]} label="جودي" />
         <CarvedDeskNameplate position={[0.92, 0.842, 0.02]} label="محمد" />
       </group>
 
-      {/* Voxel Chairs */}
-      <VoxelChair position={[-0.65, 0, -0.45]} rotation={[0, Math.PI + 0.2, 0]} />
-      <VoxelChair position={[1.05, 0, -0.35]} rotation={[0, Math.PI - 0.3, 0]} />
+      {/* Voxel Chairs tucked neatly at background desk */}
+      <VoxelChair position={[-0.65, 0, -1.78]} rotation={[0, Math.PI + 0.2, 0]} />
+      <VoxelChair position={[1.05, 0, -1.72]} rotation={[0, Math.PI - 0.3, 0]} />
     </group>
   );
 }

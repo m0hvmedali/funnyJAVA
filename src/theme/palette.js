@@ -1,33 +1,66 @@
 export const palette = {
-  // Core Minecraft Block Surfaces (high-contrast dark stone & wood)
-  crust: '#161916',     // Deep Charcoal / Bedrock shadow
-  mantle: '#222522',    // Dark Cobblestone / Deep Stone
-  base: '#303430',      // Stone Panel / Slate Block
-  surface0: '#5A4A38',  // Rich Dirt / Oak Counter
-  surface1: '#8A5A35',  // Dirt / Dark Oak Frame
-  surface2: '#A87945',  // Oak Wood Plank / Trim
+  // 60% Rich Luminous Plum-Pink Canvas (Brightness Boost)
+  void: '#1E162B',
+  bg: '#1E162B',
+  base: '#251B36',
+  crust: '#1E162B',
 
-  // High-Contrast Crisp Text
-  text: '#FFFFFF',      // Pure White (maximum clarity on dark stone/wood & 3D screen)
-  subtext: '#FCEBBF',   // Bright Warm Sand / Cream
+  // 30% Glossy Mirror Glass Surfaces & Borders
+  card: '#2A1F3D',
+  mantle: '#2A1F3D',
+  surface0: '#352849',
+  elevated: '#3A2B50',
+  surface1: '#3A2B50',
+  border: 'rgba(244, 114, 182, 0.35)',
+  glassBorder: 'rgba(255, 255, 255, 0.20)',
+  surface2: '#584475',
+  overlay0: '#584475',
 
-  // Vibrant Minecraft Biome & Material Accents (readable on dark surfaces)
-  sky: '#9EE0FF',       // Bright Sky / Diamond Blue
-  blue: '#5CA6E8',      // Bright Water / Lapis Blue
-  sapphire: '#7EC4FF',  // Bright Water Highlight
-  green: '#8FD14F',     // Bright Grass / Emerald Green
-  darkGreen: '#4F7836', // Forest / Dark Grass
-  yellow: '#FFD45C',    // Bright Gold / Torch
-  mauve: '#E6B17A',     // Bright Oak / Warm Gold Accent
-  red: '#FF6B5B',       // Bright Redstone / Error
+  // 10% Pink-First Brand & CTAs
+  brand: '#F472B6',
+  pink: '#F472B6',
+  mauve: '#F472B6',
+  accent: '#F472B6',
+  cta: '#DB2777',
+  ctaSolid: '#DB2777',
+  ctaHover: '#EC4899',
+  softPink: '#FBCFE8',
+  tint: '#FBCFE8',
 
-  // Explicit Semantic Aliases
-  grass: '#6F9D45',
-  darkGrass: '#4F7836',
-  dirt: '#8A5A35',
-  wood: '#A87945',
-  sand: '#F0DFB0',
-  stone: '#A5A7A0',
-  darkStone: '#3E423D',
-  water: '#5CA6E8',
+  // High-Contrast Luminous Typography
+  text: '#FFF5FA',
+  ghostText: '#FFF5FA',
+  subtext: '#DFCFE8',
+  subtext0: '#DFCFE8',
+  muted: '#DFCFE8',
+
+  // Semantic Functional Colors (protected from Pink collision)
+  green: '#34D399',
+  success: '#34D399',
+  darkGreen: '#059669',
+  successText: '#062118',
+  grass: '#34D399',
+  darkGrass: '#059669',
+
+  red: '#EF4444',
+  error: '#EF4444',
+  errorBg: '#3B151B',
+
+  yellow: '#FBBF24',
+  warning: '#FBBF24',
+  gold: '#FBBF24',
+
+  sky: '#38BDF8',
+  blue: '#38BDF8',
+  sapphire: '#7DD3FC',
+  water: '#38BDF8',
+  info: '#38BDF8',
+
+  // Studio 3D Frame & Material Aliases
+  studioBar: '#2A1B3D',
+  dirt: '#3A2B50',
+  wood: '#2A1F3D',
+  sand: '#FBCFE8',
+  stone: '#DFCFE8',
+  darkStone: '#584475',
 };

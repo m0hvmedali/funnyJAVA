@@ -4,29 +4,32 @@ import { useGameStore } from '../../store/useGameStore';
 import { validateJavaProgram } from '../../utils/javaValidator';
 import { requestAiMistakeAnalysis } from '../../services/aiMentorClient';
 import { palette } from '../../theme/palette';
+import CodeAwareText from '../../utils/CodeAwareText';
 
 function defineMinecraftTheme(monaco) {
   monaco.editor.defineTheme('minecraft-craft', {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: '', foreground: palette.text.slice(1), background: palette.crust.slice(1) },
-      { token: 'keyword', foreground: palette.yellow.slice(1), fontStyle: 'bold' },
-      { token: 'type', foreground: palette.sky.slice(1) },
-      { token: 'string', foreground: palette.green.slice(1) },
-      { token: 'comment', foreground: palette.stone.slice(1), fontStyle: 'italic' },
-      { token: 'number', foreground: palette.sand.slice(1) },
-      { token: 'identifier', foreground: palette.text.slice(1) },
-      { token: 'delimiter', foreground: palette.sand.slice(1) },
+      { token: '', foreground: 'FFF5FA', background: '1A1326' },
+      { token: 'keyword', foreground: 'F472B6', fontStyle: 'bold' },
+      { token: 'type', foreground: 'F472B6', fontStyle: 'bold' },
+      { token: 'string', foreground: '34D399' },
+      { token: 'comment', foreground: 'B9A4C9', fontStyle: 'italic' },
+      { token: 'number', foreground: 'FBBF24' },
+      { token: 'identifier', foreground: 'FFF5FA' },
+      { token: 'delimiter', foreground: 'FBCFE8' },
     ],
     colors: {
-      'editor.background': palette.crust,
-      'editor.foreground': palette.text,
-      'editorLineNumber.foreground': palette.stone,
-      'editorLineNumber.activeForeground': palette.grass,
-      'editor.lineHighlightBackground': palette.mantle,
-      'editorCursor.foreground': palette.grass,
-      'editor.selectionBackground': `${palette.water}55`,
+      'editor.background': '#1A1326',
+      'editor.foreground': '#FFF5FA',
+      'editorGutter.background': '#251B36',
+      'editorLineNumber.foreground': '#DFCFE8',
+      'editorLineNumber.activeForeground': '#F472B6',
+      'editor.lineHighlightBackground': '#2A1F3D',
+      'editorCursor.foreground': '#F472B6',
+      'editor.selectionBackground': '#F472B644',
+      'editorIndentGuide.background': '#4E396B',
     },
   });
 }
@@ -48,6 +51,7 @@ export default function CoddyJavaIDE({
   requireMultiLineComment = false,
   requireJavadoc = false,
   mustKeepCodeText = [],
+  mockInputs = [],
   hints = [],
   successMessage,
   nextButtonLabel,
@@ -198,6 +202,7 @@ export default function CoddyJavaIDE({
       requireMultiLineComment,
       requireJavadoc,
       mustKeepCodeText,
+      mockInputs,
     });
     setRunResult(result);
 
@@ -289,15 +294,15 @@ export default function CoddyJavaIDE({
 
   return (
     <div dir="rtl" className="flex h-full min-h-0 min-w-0 flex-col">
-      {/* Top Wooden IDE Bar */}
+      {/* Top Glass IDE Bar */}
       <div
         dir="ltr"
-        className="mc-panel-wood flex shrink-0 items-center justify-between px-3.5 py-2"
+        className="flex shrink-0 items-center justify-between border-b border-white/10 bg-white/[0.03] px-3.5 py-2"
       >
         <div className="flex items-center gap-2">
           <span
-            className="inline-block h-3 w-3 border border-black"
-            style={{ backgroundColor: palette.yellow }}
+            className="inline-block h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: palette.pink, boxShadow: '0 0 8px rgba(244, 114, 182, 0.7)' }}
           />
           <span className="font-mono text-xs font-bold sm:text-sm" style={{ color: palette.text }}>
             {fileName}
@@ -308,7 +313,7 @@ export default function CoddyJavaIDE({
           <button
             type="button"
             onClick={handleClear}
-            className="mc-btn mc-btn-stone cursor-pointer px-3 py-1 text-xs"
+            className="coddy-btn-ghost cursor-pointer px-3 py-1.5 text-xs"
           >
             مسح الكود
           </button>
@@ -316,7 +321,7 @@ export default function CoddyJavaIDE({
           <button
             type="button"
             onClick={handleRun}
-            className="mc-btn mc-btn-grass cursor-pointer px-4 py-1 font-mono text-xs"
+            className="coddy-btn-success cursor-pointer px-4 py-1.5 font-mono text-xs"
           >
             Run Code
           </button>
@@ -324,7 +329,11 @@ export default function CoddyJavaIDE({
       </div>
 
       {/* Monaco Code Editor */}
-      <div dir="ltr" className="min-h-[200px] flex-1" style={{ backgroundColor: palette.crust }}>
+      <div
+        dir="ltr"
+        className="min-h-[200px] flex-1 border-l border-[#4E396B]"
+        style={{ backgroundColor: '#1A1326' }}
+      >
         <Editor
           height="100%"
           defaultLanguage="java"
@@ -347,22 +356,12 @@ export default function CoddyJavaIDE({
         />
       </div>
 
-      {/* Results Panel with Blocky Tabs */}
+      {/* Results Panel with Glass Tabs */}
       <div
-        className="flex h-[240px] shrink-0 flex-col border-t-4"
-        style={{
-          backgroundColor: palette.mantle,
-          borderColor: palette.crust,
-        }}
+        className="flex h-[240px] shrink-0 flex-col border-t border-[#4E396B] bg-[#1E162B]/90"
       >
         {/* Tabs Header */}
-        <div
-          className="flex items-center justify-between border-b-2 px-3 py-1"
-          style={{
-            backgroundColor: palette.base,
-            borderColor: palette.crust,
-          }}
-        >
+        <div className="flex items-center justify-between border-b border-white/15 bg-white/[0.04] px-3 py-1.5">
           <div className="flex items-center gap-1.5">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -371,8 +370,8 @@ export default function CoddyJavaIDE({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`mc-btn cursor-pointer px-3 py-1 text-xs ${
-                    isActive ? 'mc-btn-water' : 'mc-btn-stone'
+                  className={`cursor-pointer px-3 py-1 text-xs ${
+                    isActive ? 'coddy-btn-primary' : 'coddy-btn-ghost'
                   }`}
                 >
                   {tab.label}
@@ -464,11 +463,14 @@ export default function CoddyJavaIDE({
                     <div
                       className="mc-slot p-2.5 text-xs"
                       style={{
-                        borderColor: palette.red,
-                        color: palette.red,
+                        backgroundColor: '#3B151B',
+                        borderColor: '#EF4444',
+                        color: '#FDF2F8',
                       }}
                     >
-                      <span className="font-bold">Differences: </span>
+                      <span className="font-bold" style={{ color: '#EF4444' }}>
+                        Differences:{' '}
+                      </span>
                       <span className="break-words">{runResult.diffMessage}</span>
                     </div>
                   )}
@@ -476,14 +478,14 @@ export default function CoddyJavaIDE({
                   {/* Success Action */}
                   {runResult.passed && (
                     <div
-                      className="mc-panel flex flex-wrap items-center justify-between gap-3 p-3"
+                      className="coddy-glass-card flex flex-wrap items-center justify-between gap-3 p-3"
                       style={{ borderColor: palette.grass }}
                     >
                       <p
                         className="min-w-0 flex-1 break-words text-xs font-bold"
                         style={{ color: palette.grass }}
                       >
-                        {successMessage.replaceAll('{userName}', displayName)}
+                        <CodeAwareText text={successMessage.replaceAll('{userName}', displayName)} />
                       </p>
                       <button
                         type="button"
@@ -491,7 +493,7 @@ export default function CoddyJavaIDE({
                           resetIdeSession(exerciseKey);
                           onComplete();
                         }}
-                        className="mc-btn mc-btn-grass shrink-0 cursor-pointer px-4 py-2 text-xs"
+                        className="coddy-btn-success shrink-0 cursor-pointer px-4 py-2 text-xs"
                       >
                         {nextButtonLabel} ←
                       </button>
@@ -543,7 +545,9 @@ export default function CoddyJavaIDE({
                         </span>
                       )}
                     </div>
-                    <p className="break-words">{runResult.mentorHint}</p>
+                    <p className="break-words">
+                      <CodeAwareText text={runResult.mentorHint} />
+                    </p>
                   </div>
 
                   {/* AI Mentor Loading State */}
@@ -581,7 +585,7 @@ export default function CoddyJavaIDE({
                       </div>
 
                       <p className="break-words" style={{ color: palette.text }}>
-                        {aiAnalysis.explanation}
+                        <CodeAwareText text={aiAnalysis.explanation} />
                       </p>
 
                       <div
@@ -589,7 +593,9 @@ export default function CoddyJavaIDE({
                         style={{ borderColor: palette.yellow, color: palette.yellow }}
                       >
                         <span className="font-bold">تلميح: </span>
-                        <span className="break-words">{aiAnalysis.hint}</span>
+                        <span className="break-words">
+                          <CodeAwareText text={aiAnalysis.hint} />
+                        </span>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -639,7 +645,9 @@ export default function CoddyJavaIDE({
                       }}
                     >
                       <span className="font-bold">Hint {idx + 1}: </span>
-                      <span className="break-words">{hint}</span>
+                      <span className="break-words">
+                        <CodeAwareText text={hint} />
+                      </span>
                     </div>
                   ))}
                 </div>

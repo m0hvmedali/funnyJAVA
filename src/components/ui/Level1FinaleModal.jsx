@@ -29,6 +29,18 @@ export default function Level1FinaleModal() {
     }
   }, [isLevel1FinaleOpen]);
 
+  useEffect(() => {
+    if (!isLevel1FinaleOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setNeedsManualPlay(false);
+        closeLevel1Finale(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isLevel1FinaleOpen, closeLevel1Finale]);
+
   if (!isLevel1FinaleOpen) return null;
 
   const handleClose = () => {
@@ -57,20 +69,18 @@ export default function Level1FinaleModal() {
   const modalContent = (
     <div
       dir="rtl"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
       className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/95 p-3 sm:p-6 backdrop-blur-md transition-opacity duration-500"
       role="dialog"
       aria-modal="true"
       aria-label="فيديو ختام Level 1"
     >
       <div
-        className="mc-panel w-full max-w-4xl p-4 sm:p-5 space-y-4"
-        style={{
-          backgroundColor: '#0e100d',
-          borderColor: '#3f4739',
-          boxShadow: '0 24px 80px rgba(0, 0, 0, 0.9)',
-        }}
+        className="coddy-mirror-panel w-full max-w-4xl space-y-4 p-4 sm:p-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#2a2f26] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#433054] pb-3">
           <div>
             <span
               className="mc-badge mb-1 inline-block text-[11px]"
@@ -93,13 +103,13 @@ export default function Level1FinaleModal() {
           <button
             type="button"
             onClick={handleClose}
-            className="mc-btn mc-btn-stone cursor-pointer px-3 py-1.5 text-xs"
+            className="cursor-pointer rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#DB2777]"
           >
-            رجوع للاستوديو
+            ✕ إغلاق
           </button>
         </div>
 
-        <div className="relative overflow-hidden border-2 border-[#2d3328] bg-black">
+        <div className="relative overflow-hidden border-2 border-[#433054] bg-[#16111C]">
           <video
             ref={videoRef}
             src={LEVEL1_FINALE_VIDEO_SRC}

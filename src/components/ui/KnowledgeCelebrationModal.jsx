@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LEVELS_REGISTRY } from '../../levels/levelsRegistry';
 import { useGameStore } from '../../store/useGameStore';
@@ -32,7 +32,9 @@ export default function KnowledgeCelebrationModal({
   const markPageCompleted = useGameStore((state) => state.markPageCompleted);
   const setMentorState = useGameStore((state) => state.setMentorState);
   const level1FinaleWatched = useGameStore((state) => state.level1FinaleWatched);
+  const level2FinaleWatched = useGameStore((state) => state.level2FinaleWatched);
   const openLevel1Finale = useGameStore((state) => state.openLevel1Finale);
+  const openLevel2Finale = useGameStore((state) => state.openLevel2Finale);
 
   const [phase, setPhase] = useState('checklist'); // 'checklist' | 'celebration'
   const [checkedIds, setCheckedIds] = useState([]);
@@ -54,6 +56,15 @@ export default function KnowledgeCelebrationModal({
     });
     return Array.from(map.values()).sort((a, b) => a.pageId - b.pageId);
   }, [knowledgeVault, pageId]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onFinish?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onFinish]);
 
   if (!isOpen) return null;
 
@@ -82,13 +93,24 @@ export default function KnowledgeCelebrationModal({
   return createPortal(
     <div
       dir="rtl"
-      className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(30, 33, 30, 0.8)' }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onFinish?.();
+      }}
+      className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
     >
       <div
-        className="mc-panel-grass pointer-events-auto relative z-10 max-h-[88vh] w-full max-w-3xl overflow-y-auto p-6"
+        className="coddy-mirror-panel pointer-events-auto relative z-10 max-h-[88vh] w-full max-w-3xl overflow-y-auto p-6"
         style={{ color: palette.text }}
       >
+        <div className="mb-3 flex justify-end">
+          <button
+            type="button"
+            onClick={() => onFinish?.()}
+            className="cursor-pointer rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#DB2777]"
+          >
+            ✕ إغلاق
+          </button>
+        </div>
         {phase === 'celebration' && (
           <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full overflow-hidden">
             {CONFETTI_PIECES.map((piece, idx) => (
@@ -280,6 +302,15 @@ export default function KnowledgeCelebrationModal({
                     level1Pages.every((page) => completedPages.includes(page.id));
                   if (allLevel1Done && !level1FinaleWatched) {
                     openLevel1Finale();
+                    return;
+                  }
+
+                  const level2Pages = LEVELS_REGISTRY[1]?.pages || [];
+                  const allLevel2Done =
+                    level2Pages.length > 0 &&
+                    level2Pages.every((page) => completedPages.includes(page.id));
+                  if ((pageId === 204 || allLevel2Done) && allLevel2Done && !level2FinaleWatched) {
+                    openLevel2Finale();
                   }
                 }}
                 className="mc-btn mc-btn-water cursor-pointer px-6 py-3 text-sm"

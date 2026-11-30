@@ -412,36 +412,349 @@ function evaluateStringConcatExpression(rawExpr, env) {
   return { matched: true, value: combined };
 }
 
-function evaluateArithmeticExpression(rawExpr, env) {
-  const expr = rawExpr.trim();
-  if (!/[+\-*/]/.test(expr)) return { matched: false };
-  if (expr.includes('"') || expr.includes("'")) return { matched: false };
+function formatNumericResult(num) {
+  if (!Number.isFinite(num)) return '0';
+  const rounded = Number(num.toFixed(10));
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+}
 
-  // Tokenize numbers, identifiers, and +-*/
+function formatFloatResult(num) {
+  const base = formatNumericResult(num);
+  return base.includes('.') ? base : `${base}.0`;
+}
+
+function applyVariableIncDec(varName, op, isPrefix, env, reassignedVars) {
+  if (!env.has(varName)) {
+    return {
+      error: true,
+      errorType: 'unknown_var',
+      diffMessage: `Cannot find symbol: المتغير "${varName}" غير معرف.`,
+      mentorHint: `لازم تعملي الخانة ${varName} الأول قبل ما تستخدمي ${op}!`,
+    };
+  }
+
+  const existing = env.get(varName);
+  if (existing.isFinal) {
+    return {
+      error: true,
+      errorType: 'final_reassign',
+      diffMessage: `Cannot assign a value to final variable "${varName}".`,
+      mentorHint: `الصندوق ${varName} مقفول بـ final ومينفعش يتغير بـ ${op}!`,
+    };
+  }
+
+  if (!['int', 'long', 'double', 'float', 'char'].includes(existing.type)) {
+    return {
+      error: true,
+      errorType: 'type_mismatch',
+      diffMessage: `Operator ${op} cannot be applied to ${existing.type}.`,
+      mentorHint: `علامة ${op} للأرقام والحروف بس (زي int أو double أو char)!`,
+    };
+  }
+
+  if (existing.type === 'char') {
+    const oldCode = String(existing.value).charCodeAt(0);
+    const newCode = (oldCode + (op === '++' ? 1 : -1)) & 0xffff;
+    const oldChar = String.fromCharCode(oldCode);
+    const newChar = String.fromCharCode(newCode);
+    env.set(varName, { ...existing, value: newChar });
+    reassignedVars.add(varName);
+    const yieldedChar = isPrefix ? newChar : oldChar;
+    return {
+      error: false,
+      yieldedText: `'${yieldedChar}'`,
+    };
+  }
+
+  const oldNum = Number(existing.value);
+  const newNum = oldNum + (op === '++' ? 1 : -1);
+  const isFloatType = existing.type === 'double' || existing.type === 'float';
+  env.set(varName, {
+    ...existing,
+    value: isFloatType ? formatFloatResult(newNum) : formatNumericResult(newNum),
+  });
+  reassignedVars.add(varName);
+
+  const yieldedNum = isPrefix ? newNum : oldNum;
+  const yieldedStr = isFloatType ? formatFloatResult(yieldedNum) : formatNumericResult(yieldedNum);
+  return {
+    error: false,
+    yieldedText: yieldedNum < 0 ? `(${yieldedStr})` : yieldedStr,
+  };
+}
+
+function resolveIncDecInExpression(rawExpr, env, reassignedVars) {
+  let out = '';
+  let i = 0;
+
+  while (i < rawExpr.length) {
+    const ch = rawExpr[i];
+
+    // Preserve string literals "..."
+    if (ch === '"') {
+      const parsed = parseJavaStringLiteral(rawExpr, i);
+      if (parsed.error) {
+        out += rawExpr.slice(i);
+        break;
+      }
+      out += rawExpr.slice(i, parsed.endIndex);
+      i = parsed.endIndex;
+      continue;
+    }
+
+    // Preserve char literals '...'
+    if (ch === "'") {
+      let j = i + 1;
+      while (j < rawExpr.length) {
+        if (rawExpr[j] === '\\' && j + 1 < rawExpr.length) {
+          j += 2;
+          continue;
+        }
+        if (rawExpr[j] === "'") {
+          j += 1;
+          break;
+        }
+        j += 1;
+      }
+      out += rawExpr.slice(i, j);
+      i = j;
+      continue;
+    }
+
+    // Prefix ++x / --x
+    if ((ch === '+' || ch === '-') && rawExpr[i + 1] === ch) {
+      const prevChar = i > 0 ? rawExpr[i - 1] : '';
+      if (!/[a-zA-Z0-9_$]/.test(prevChar)) {
+        let j = i + 2;
+        while (j < rawExpr.length && /\s/.test(rawExpr[j])) j += 1;
+        if (j < rawExpr.length && /[a-zA-Z_$]/.test(rawExpr[j])) {
+          let k = j;
+          while (k < rawExpr.length && /[a-zA-Z0-9_$]/.test(rawExpr[k])) k += 1;
+          const varName = rawExpr.slice(j, k);
+          const applied = applyVariableIncDec(varName, ch + ch, true, env, reassignedVars);
+          if (applied.error) return applied;
+          out += applied.yieldedText;
+          i = k;
+          continue;
+        }
+      }
+    }
+
+    // Postfix x++ / x--
+    if (/[a-zA-Z_$]/.test(ch)) {
+      const prevChar = i > 0 ? rawExpr[i - 1] : '';
+      if (!/[a-zA-Z0-9_$]/.test(prevChar)) {
+        let k = i;
+        while (k < rawExpr.length && /[a-zA-Z0-9_$]/.test(rawExpr[k])) k += 1;
+        let j = k;
+        while (j < rawExpr.length && /\s/.test(rawExpr[j])) j += 1;
+        if (
+          j + 1 < rawExpr.length &&
+          ((rawExpr[j] === '+' && rawExpr[j + 1] === '+') ||
+            (rawExpr[j] === '-' && rawExpr[j + 1] === '-'))
+        ) {
+          const varName = rawExpr.slice(i, k);
+          const op = rawExpr.slice(j, j + 2);
+          const applied = applyVariableIncDec(varName, op, false, env, reassignedVars);
+          if (applied.error) return applied;
+          out += applied.yieldedText;
+          i = j + 2;
+          continue;
+        }
+      }
+    }
+
+    out += ch;
+    i += 1;
+  }
+
+  return { error: false, expr: out };
+}
+
+function parseJavaCharLiteral(str, startIndex) {
+  if (str[startIndex] !== "'") return { error: true };
+  let i = startIndex + 1;
+  if (i >= str.length) return { error: true };
+  let ch = str[i];
+  if (ch === '\\') {
+    i += 1;
+    if (i >= str.length) return { error: true };
+    const esc = str[i];
+    if (esc === 'n') ch = '\n';
+    else if (esc === 't') ch = '\t';
+    else if (esc === 'r') ch = '\r';
+    else ch = esc;
+    i += 1;
+  } else {
+    if (ch === "'") return { error: true };
+    i += 1;
+  }
+  if (i >= str.length || str[i] !== "'") return { error: true };
+  return { error: false, value: ch, endIndex: i + 1 };
+}
+
+function resolveMathCalls(rawExpr, env) {
+  let expr = rawExpr
+    .replace(/\bMath\.PI\b/g, String(Math.PI))
+    .replace(/\bMath\.E\b/g, String(Math.E));
+  let guard = 0;
+  const mathFnRegex =
+    /Math\.(abs|ceil|floor|round|max|min|pow|sqrt|log10|random|sin|cos|tan|toDegrees|toRadians)\s*\(/;
+
+  while (mathFnRegex.test(expr) && guard < 16) {
+    guard += 1;
+    const match = expr.match(mathFnRegex);
+    if (!match) break;
+    const fnName = match[1];
+    const startIdx = match.index;
+    const openParen = startIdx + match[0].length - 1;
+    let depth = 0;
+    let closeParen = -1;
+    for (let k = openParen; k < expr.length; k++) {
+      if (expr[k] === '(') depth += 1;
+      else if (expr[k] === ')') {
+        depth -= 1;
+        if (depth === 0) {
+          closeParen = k;
+          break;
+        }
+      }
+    }
+    if (closeParen === -1) break;
+    const inner = expr.slice(openParen + 1, closeParen).trim();
+    let resultVal = null;
+    let forceInt = false;
+
+    if (fnName === 'random') {
+      resultVal = Math.random();
+    } else if (fnName === 'max' || fnName === 'min' || fnName === 'pow') {
+      let commaIdx = -1;
+      let d = 0;
+      for (let k = 0; k < inner.length; k++) {
+        if (inner[k] === '(') d += 1;
+        else if (inner[k] === ')') d -= 1;
+        else if (inner[k] === ',' && d === 0) {
+          commaIdx = k;
+          break;
+        }
+      }
+      if (commaIdx === -1) break;
+      const aRes = evaluateArithmeticExpression(inner.slice(0, commaIdx), env, { allowSingle: true });
+      if (aRes.error) return aRes;
+      const bRes = evaluateArithmeticExpression(inner.slice(commaIdx + 1), env, { allowSingle: true });
+      if (bRes.error) return bRes;
+      if (!aRes.matched || !bRes.matched) break;
+
+      if (fnName === 'pow') {
+        resultVal = Math.pow(aRes.value, bRes.value);
+      } else if (fnName === 'max') {
+        resultVal = Math.max(aRes.value, bRes.value);
+        forceInt = !aRes.isFloat && !bRes.isFloat;
+      } else {
+        resultVal = Math.min(aRes.value, bRes.value);
+        forceInt = !aRes.isFloat && !bRes.isFloat;
+      }
+    } else {
+      const argRes = evaluateArithmeticExpression(inner, env, { allowSingle: true });
+      if (argRes.error) return argRes;
+      if (!argRes.matched) break;
+      const v = argRes.value;
+      if (fnName === 'abs') {
+        resultVal = Math.abs(v);
+        forceInt = !argRes.isFloat;
+      } else if (fnName === 'ceil') resultVal = Math.ceil(v);
+      else if (fnName === 'floor') resultVal = Math.floor(v);
+      else if (fnName === 'round') {
+        resultVal = Math.round(v);
+        forceInt = true;
+      } else if (fnName === 'sqrt') resultVal = Math.sqrt(v);
+      else if (fnName === 'log10') resultVal = Math.log10(v);
+      else if (fnName === 'sin') resultVal = Math.sin(v);
+      else if (fnName === 'cos') resultVal = Math.cos(v);
+      else if (fnName === 'tan') resultVal = Math.tan(v);
+      else if (fnName === 'toDegrees') resultVal = (v * 180) / Math.PI;
+      else if (fnName === 'toRadians') resultVal = (v * Math.PI) / 180;
+    }
+
+    if (resultVal === null || Number.isNaN(resultVal)) break;
+    const formatted = forceInt
+      ? String(Math.trunc(resultVal))
+      : Number.isInteger(resultVal)
+        ? `${resultVal}.0`
+        : String(resultVal);
+    expr = `${expr.slice(0, startIdx)}(${formatted})${expr.slice(closeParen + 1)}`;
+  }
+  return { matched: true, expr };
+}
+
+function evaluateArithmeticExpression(rawExpr, env, { allowSingle = false } = {}) {
+  const mathResolved = resolveMathCalls(rawExpr.trim(), env);
+  if (mathResolved.error) return mathResolved;
+  const expr = mathResolved.expr;
+  if (!expr) return { matched: false };
+  if (!allowSingle && !/[+\-*/%()]/.test(expr)) return { matched: false };
+  if (expr.includes('"')) return { matched: false };
+
+  // Tokenize numbers, char literals, identifiers, casts, parentheses, and +-*/%
   const tokens = [];
   let i = 0;
   while (i < expr.length) {
-    if (/\s/.test(expr[i])) {
+    const ch = expr[i];
+    if (/\s/.test(ch)) {
       i += 1;
       continue;
     }
-    if ('+-*/'.includes(expr[i])) {
-      tokens.push({ type: 'op', value: expr[i] });
+    if (ch === "'") {
+      const parsedChar = parseJavaCharLiteral(expr, i);
+      if (parsedChar.error) {
+        return {
+          error: true,
+          diffMessage: 'قيمة char غير صالحة.',
+          mentorHint: "الحرف char لازم يكون حرف واحد بين علامتين فرديتين زي 'A'!",
+        };
+      }
+      tokens.push({
+        type: 'num',
+        value: parsedChar.value.charCodeAt(0),
+        isFloat: false,
+        isChar: true,
+      });
+      i = parsedChar.endIndex;
+      continue;
+    }
+    if (ch === '(') {
+      const castMatch = expr.slice(i).match(/^\(\s*(int|double|long|float|char)\s*\)/);
+      if (castMatch) {
+        tokens.push({ type: 'cast', value: castMatch[1] });
+        i += castMatch[0].length;
+        continue;
+      }
+    }
+    if (ch === '(' || ch === ')') {
+      tokens.push({ type: 'paren', value: ch });
       i += 1;
       continue;
     }
-    if (/[0-9]/.test(expr[i])) {
+    if ('+-*/%'.includes(ch)) {
+      tokens.push({ type: 'op', value: ch });
+      i += 1;
+      continue;
+    }
+    if (/[0-9]/.test(ch)) {
       let numStr = '';
       while (i < expr.length && /[0-9.]/.test(expr[i])) {
         numStr += expr[i];
         i += 1;
       }
+      if (i < expr.length && /[fFlL]/.test(expr[i])) {
+        i += 1;
+      }
       const num = Number(numStr);
       if (Number.isNaN(num)) return { error: true, diffMessage: 'تعبير حسابي غير صالح.' };
-      tokens.push({ type: 'num', value: num });
+      tokens.push({ type: 'num', value: num, isFloat: numStr.includes('.') });
       continue;
     }
-    if (/[a-zA-Z_$]/.test(expr[i])) {
+    if (/[a-zA-Z_$]/.test(ch)) {
       let id = '';
       while (i < expr.length && /[a-zA-Z0-9_$]/.test(expr[i])) {
         id += expr[i];
@@ -454,7 +767,24 @@ function evaluateArithmeticExpression(rawExpr, env) {
           mentorHint: `الخانة "${id}" لسه متعرّفتش فوق! تأكدي من كتابة اسم الخانة بالحرف.`,
         };
       }
-      const val = Number(env.get(id).value);
+      const entry = env.get(id);
+      if (entry.type === 'String' || entry.type === 'boolean') {
+        return {
+          error: true,
+          diffMessage: `لا يمكن إجراء عملية حسابية على "${id}".`,
+          mentorHint: `الخانة "${id}" مش رقم أو حرف، فمينفعش نجمعها أو نضربها حسابياً!`,
+        };
+      }
+      if (entry.type === 'char') {
+        tokens.push({
+          type: 'num',
+          value: String(entry.value).charCodeAt(0),
+          isFloat: false,
+          isChar: true,
+        });
+        continue;
+      }
+      const val = Number(entry.value);
       if (Number.isNaN(val)) {
         return {
           error: true,
@@ -462,56 +792,157 @@ function evaluateArithmeticExpression(rawExpr, env) {
           mentorHint: `الخانة "${id}" مش رقم، فمينفعش نجمعها أو نضربها حسابياً!`,
         };
       }
-      tokens.push({ type: 'num', value: val });
+      const isFloat = entry.type === 'double' || entry.type === 'float';
+      tokens.push({ type: 'num', value: val, isFloat, isChar: false });
       continue;
     }
     return { matched: false };
   }
 
-  if (tokens.length < 3 || tokens[0].type !== 'num') return { matched: false };
+  if (tokens.length === 0) return { matched: false };
+  if (!allowSingle && tokens.length < 2) return { matched: false };
 
-  // First pass: * and /
-  const pass1 = [tokens[0].value];
-  const ops1 = [];
-  for (let idx = 1; idx < tokens.length; idx += 2) {
-    const opTok = tokens[idx];
-    const numTok = tokens[idx + 1];
-    if (!opTok || opTok.type !== 'op' || !numTok || numTok.type !== 'num') {
-      return { error: true, diffMessage: 'صيغة العملية الحسابية غير مكتملة.' };
+  let pos = 0;
+
+  function parseExpression() {
+    let left = parseTerm();
+    if (left.error) return left;
+
+    while (pos < tokens.length && tokens[pos].type === 'op' && (tokens[pos].value === '+' || tokens[pos].value === '-')) {
+      const op = tokens[pos].value;
+      pos += 1;
+      const right = parseTerm();
+      if (right.error) return right;
+      left = {
+        value: op === '+' ? left.value + right.value : left.value - right.value,
+        isFloat: left.isFloat || right.isFloat,
+      };
     }
-    if (opTok.value === '*' || opTok.value === '/') {
-      const prev = pass1.pop();
-      if (opTok.value === '/' && numTok.value === 0) {
+    return left;
+  }
+
+  function parseTerm() {
+    let left = parseFactor();
+    if (left.error) return left;
+
+    while (
+      pos < tokens.length &&
+      tokens[pos].type === 'op' &&
+      (tokens[pos].value === '*' || tokens[pos].value === '/' || tokens[pos].value === '%')
+    ) {
+      const op = tokens[pos].value;
+      pos += 1;
+      const right = parseFactor();
+      if (right.error) return right;
+
+      if ((op === '/' || op === '%') && right.value === 0) {
         return {
           error: true,
           diffMessage: 'ArithmeticException: / by zero',
           mentorHint: 'مينفعش نقسم على صفر أبداً!',
         };
       }
-      pass1.push(opTok.value === '*' ? prev * numTok.value : Math.trunc(prev / numTok.value));
-    } else {
-      ops1.push(opTok.value);
-      pass1.push(numTok.value);
+
+      const isFloat = left.isFloat || right.isFloat;
+      if (op === '*') {
+        left = { value: left.value * right.value, isFloat };
+      } else if (op === '/') {
+        left = {
+          value: isFloat ? left.value / right.value : Math.trunc(left.value / right.value),
+          isFloat,
+        };
+      } else {
+        left = { value: left.value % right.value, isFloat };
+      }
     }
+    return left;
   }
 
-  // Second pass: + and -
-  let total = pass1[0];
-  for (let idx = 0; idx < ops1.length; idx += 1) {
-    total = ops1[idx] === '+' ? total + pass1[idx + 1] : total - pass1[idx + 1];
+  function parseFactor() {
+    if (pos >= tokens.length) {
+      return { error: true, diffMessage: 'صيغة العملية الحسابية غير مكتملة.' };
+    }
+
+    const tok = tokens[pos];
+    if (tok.type === 'cast') {
+      pos += 1;
+      const inner = parseFactor();
+      if (inner.error) return inner;
+      if (tok.value === 'char') {
+        return { value: Math.trunc(inner.value) & 0xffff, isFloat: false, isChar: true };
+      }
+      if (tok.value === 'int' || tok.value === 'long') {
+        return { value: Math.trunc(inner.value), isFloat: false, isChar: false };
+      }
+      return { value: inner.value, isFloat: true, isChar: false };
+    }
+
+    if (tok.type === 'op' && (tok.value === '+' || tok.value === '-')) {
+      pos += 1;
+      const inner = parseFactor();
+      if (inner.error) return inner;
+      return {
+        value: tok.value === '-' ? -inner.value : inner.value,
+        isFloat: inner.isFloat,
+        isChar: false,
+      };
+    }
+
+    if (tok.type === 'paren' && tok.value === '(') {
+      pos += 1;
+      const inner = parseExpression();
+      if (inner.error) return inner;
+      if (pos >= tokens.length || tokens[pos].type !== 'paren' || tokens[pos].value !== ')') {
+        return { error: true, diffMessage: 'الأقواس () في العملية الحسابية غير متوازنة.' };
+      }
+      pos += 1;
+      return inner;
+    }
+
+    if (tok.type === 'num') {
+      pos += 1;
+      return { value: tok.value, isFloat: tok.isFloat, isChar: Boolean(tok.isChar) };
+    }
+
+    return { error: true, diffMessage: 'صيغة العملية الحسابية غير مكتملة.' };
   }
 
-  return { matched: true, value: String(total) };
+  const parsed = parseExpression();
+  if (parsed.error) return parsed;
+  if (pos !== tokens.length) {
+    return { error: true, diffMessage: 'صيغة العملية الحسابية غير مكتملة.' };
+  }
+
+  const isChar = Boolean(parsed.isChar);
+  return {
+    matched: true,
+    value: formatNumericResult(parsed.value),
+    numericValue: parsed.value,
+    isFloat: parsed.isFloat,
+    isChar,
+    charValue: isChar ? String.fromCharCode(Math.trunc(parsed.value) & 0xffff) : null,
+  };
 }
 
 function validateValueForType(type, rawVal, varName, env = new Map()) {
   const val = rawVal.trim();
 
   if (type === 'int' || type === 'double' || type === 'long' || type === 'float') {
-    const arith = evaluateArithmeticExpression(val, env);
+    const arith = evaluateArithmeticExpression(val, env, { allowSingle: true });
     if (arith.error) return arith;
     if (arith.matched) {
-      return { error: false, value: arith.value };
+      if ((type === 'int' || type === 'long') && arith.isFloat) {
+        return {
+          error: true,
+          diffMessage: `TypeMismatch: possible lossy conversion from double to ${type}.`,
+          mentorHint: `الجردل (double) أكبر من الكوباية (${type})! لازم تكتبي (${type}) قبل القيمة عشان تقصّي الكسر الأول.`,
+        };
+      }
+      const formatted =
+        type === 'double' || type === 'float'
+          ? formatFloatResult(arith.numericValue)
+          : formatNumericResult(Math.trunc(arith.numericValue));
+      return { error: false, value: formatted };
     }
   }
 
@@ -569,15 +1000,31 @@ function validateValueForType(type, rawVal, varName, env = new Map()) {
         mentorHint: "char حرف واحد بين علامتين فرديتين 'M' بس!",
       };
     }
-    const charMatch = val.match(/^'([^'\\]|\\.)'$/);
-    if (!charMatch) {
+    const parsedChar = parseJavaCharLiteral(val, 0);
+    if (!parsedChar.error && parsedChar.endIndex === val.length) {
+      return { error: false, value: parsedChar.value };
+    }
+    const arithChar = evaluateArithmeticExpression(val, env, { allowSingle: true });
+    if (arithChar.error) return arithChar;
+    if (arithChar.matched) {
+      if (arithChar.isChar) {
+        return { error: false, value: arithChar.charValue };
+      }
+      if (/^\d+$/.test(val) && arithChar.numericValue >= 0 && arithChar.numericValue <= 65535) {
+        return { error: false, value: String.fromCharCode(arithChar.numericValue) };
+      }
       return {
         error: true,
-        diffMessage: `قيمة char غير صالحة: ${val}`,
-        mentorHint: "char حرف واحد بين علامتين فرديتين 'M' بس!",
+        diffMessage: `TypeMismatch: possible lossy conversion from int to char (${val}).`,
+        mentorHint:
+          'الناتج بقى رقم int مش حرف char! لازم تستخدمي كارت الـ VIP (char) قبل العملية، أو ch++ لو بتزوّدي 1 بس!',
       };
     }
-    return { error: false, value: charMatch[1] };
+    return {
+      error: true,
+      diffMessage: `قيمة char غير صالحة: ${val}`,
+      mentorHint: "char حرف واحد بين علامتين فرديتين 'M' بس!",
+    };
   }
 
   if (type === 'boolean') {
@@ -697,9 +1144,9 @@ function executeMainStatements(mainBody) {
     if (printMatch) {
       hasPrintCall = true;
       const method = printMatch[1];
-      const arg = printMatch[2].trim();
+      const rawArg = printMatch[2].trim();
 
-      if (arg === '') {
+      if (rawArg === '') {
         if (method === 'print') {
           return {
             errorType: 'empty_print',
@@ -711,6 +1158,16 @@ function executeMainStatements(mainBody) {
         rawCombined += '\n';
         continue;
       }
+
+      const resolvedPrint = resolveIncDecInExpression(rawArg, env, reassignedVars);
+      if (resolvedPrint.error) {
+        return {
+          errorType: resolvedPrint.errorType,
+          diffMessage: resolvedPrint.diffMessage,
+          mentorHint: resolvedPrint.mentorHint,
+        };
+      }
+      const arg = resolvedPrint.expr.trim();
 
       if (arg.includes('+')) {
         const concatArg = evaluateStringConcatExpression(arg, env);
@@ -756,7 +1213,20 @@ function executeMainStatements(mainBody) {
         continue;
       }
 
-      const arithArg = evaluateArithmeticExpression(arg, env);
+      const numericLiteralMatch = arg.match(/^\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$/);
+      if (numericLiteralMatch) {
+        rawCombined += formatNumericResult(Number(numericLiteralMatch[1]));
+        if (method === 'println') rawCombined += '\n';
+        continue;
+      }
+
+      if (arg === 'true' || arg === 'false') {
+        rawCombined += arg;
+        if (method === 'println') rawCombined += '\n';
+        continue;
+      }
+
+      const arithArg = evaluateArithmeticExpression(arg, env, { allowSingle: true });
       if (arithArg.error) {
         return {
           errorType: 'invalid_expr',
@@ -765,7 +1235,11 @@ function executeMainStatements(mainBody) {
         };
       }
       if (arithArg.matched) {
-        rawCombined += arithArg.value;
+        rawCombined += arithArg.isChar
+          ? arithArg.charValue
+          : arithArg.isFloat
+            ? formatFloatResult(arithArg.numericValue)
+            : arithArg.value;
         if (method === 'println') rawCombined += '\n';
         continue;
       }
@@ -804,7 +1278,16 @@ function executeMainStatements(mainBody) {
         };
       }
 
-      const valCheck = validateValueForType(varType, rawVal, varName, env);
+      const resolvedDecl = resolveIncDecInExpression(rawVal, env, reassignedVars);
+      if (resolvedDecl.error) {
+        return {
+          errorType: resolvedDecl.errorType,
+          diffMessage: resolvedDecl.diffMessage,
+          mentorHint: resolvedDecl.mentorHint,
+        };
+      }
+
+      const valCheck = validateValueForType(varType, resolvedDecl.expr, varName, env);
       if (valCheck.error) {
         return {
           errorType: 'type_mismatch',
@@ -814,6 +1297,133 @@ function executeMainStatements(mainBody) {
       }
 
       env.set(varName, { type: varType, value: valCheck.value, isFinal });
+      continue;
+    }
+
+    // Standalone increment / decrement: x++, ++x, x--, --x
+    const postIncMatch = stmt.match(/^([a-zA-Z_$][a-zA-Z0-9_$]*)\s*(\+\+|--)$/);
+    const preIncMatch = stmt.match(/^(\+\+|--)\s*([a-zA-Z_$][a-zA-Z0-9_$]*)$/);
+    if (postIncMatch || preIncMatch) {
+      const varName = postIncMatch ? postIncMatch[1] : preIncMatch[2];
+      const incOp = postIncMatch ? postIncMatch[2] : preIncMatch[1];
+      const applied = applyVariableIncDec(varName, incOp, Boolean(preIncMatch), env, reassignedVars);
+      if (applied.error) {
+        return {
+          errorType: applied.errorType,
+          diffMessage: applied.diffMessage,
+          mentorHint: applied.mentorHint,
+        };
+      }
+      continue;
+    }
+
+    // Compound assignment: +=, -=, *=, /=, %= (evaluates full RHS first!)
+    const compoundMatch = stmt.match(/^([a-zA-Z_$][a-zA-Z0-9_$]*)\s*(\+=|-=|\*=|\/=|%=)\s*([\s\S]+)$/);
+    if (compoundMatch) {
+      const varName = compoundMatch[1];
+      const compOp = compoundMatch[2];
+      const rawRhs = compoundMatch[3].trim();
+
+      if (!env.has(varName)) {
+        return {
+          errorType: 'unknown_var',
+          diffMessage: `Cannot find symbol: المتغير "${varName}" غير معرف.`,
+          mentorHint: `مينفعش تستخدمي ${compOp} مع ${varName} قبل ما تعرّفيه الأول!`,
+        };
+      }
+
+      const existing = env.get(varName);
+      if (existing.isFinal) {
+        return {
+          errorType: 'final_reassign',
+          diffMessage: `Cannot assign a value to final variable "${varName}".`,
+          mentorHint: `الصندوق ${varName} مقفول بـ final ومينفعش يتعدل!`,
+        };
+      }
+
+      const resolvedCompound = resolveIncDecInExpression(rawRhs, env, reassignedVars);
+      if (resolvedCompound.error) {
+        return {
+          errorType: resolvedCompound.errorType,
+          diffMessage: resolvedCompound.diffMessage,
+          mentorHint: resolvedCompound.mentorHint,
+        };
+      }
+      const resolvedRhsText = resolvedCompound.expr.trim();
+
+      if (existing.type === 'String') {
+        if (compOp !== '+=') {
+          return {
+            errorType: 'type_mismatch',
+            diffMessage: `Operator ${compOp} is undefined for String.`,
+            mentorHint: 'مع النصوص String ينفع بس += عشان نزوّد كلام على النص!',
+          };
+        }
+        const concatCheck = validateValueForType('String', resolvedRhsText, varName, env);
+        if (concatCheck.error) {
+          return {
+            errorType: 'type_mismatch',
+            diffMessage: concatCheck.diffMessage,
+            mentorHint: concatCheck.mentorHint,
+          };
+        }
+        env.set(varName, { ...existing, value: `${existing.value}${concatCheck.value}` });
+        reassignedVars.add(varName);
+        continue;
+      }
+
+      if (!['int', 'long', 'double', 'float'].includes(existing.type)) {
+        return {
+          errorType: 'type_mismatch',
+          diffMessage: `Operator ${compOp} cannot be applied to ${existing.type}.`,
+          mentorHint: `اختصارات المحفظة (${compOp}) بتشتغل على الأرقام زي int و double!`,
+        };
+      }
+
+      const rhsEval = evaluateArithmeticExpression(resolvedRhsText, env, { allowSingle: true });
+      if (rhsEval.error) {
+        return {
+          errorType: 'invalid_expr',
+          diffMessage: rhsEval.diffMessage,
+          mentorHint: rhsEval.mentorHint || `تأكدي من القيمة المكتوبة بعد ${compOp}!`,
+        };
+      }
+      if (!rhsEval.matched) {
+        return {
+          errorType: 'type_mismatch',
+          diffMessage: `قيمة غير صالحة بعد ${compOp}: ${rawRhs}`,
+          mentorHint: `اكتبي رقم أو عملية حسابية صح بعد ${compOp} لـ ${varName}!`,
+        };
+      }
+
+      const lhsNum = Number(existing.value);
+      const rhsNum = rhsEval.numericValue;
+      const isIntTarget = existing.type === 'int' || existing.type === 'long';
+      const isFloatExpr = !isIntTarget || rhsEval.isFloat;
+
+      if ((compOp === '/=' || compOp === '%=') && rhsNum === 0) {
+        return {
+          errorType: 'invalid_expr',
+          diffMessage: 'ArithmeticException: / by zero',
+          mentorHint: 'مينفعش نقسم على صفر أبداً!',
+        };
+      }
+
+      let combined;
+      if (compOp === '+=') combined = lhsNum + rhsNum;
+      else if (compOp === '-=') combined = lhsNum - rhsNum;
+      else if (compOp === '*=') combined = lhsNum * rhsNum;
+      else if (compOp === '/=') {
+        combined = isFloatExpr ? lhsNum / rhsNum : Math.trunc(lhsNum / rhsNum);
+      } else {
+        combined = lhsNum % rhsNum;
+      }
+
+      const formattedCompound = isIntTarget
+        ? formatNumericResult(Math.trunc(combined))
+        : formatFloatResult(combined);
+      env.set(varName, { ...existing, value: formattedCompound });
+      reassignedVars.add(varName);
       continue;
     }
 
@@ -840,7 +1450,16 @@ function executeMainStatements(mainBody) {
         };
       }
 
-      const valCheck = validateValueForType(existing.type, rawVal, varName, env);
+      const resolvedReassign = resolveIncDecInExpression(rawVal, env, reassignedVars);
+      if (resolvedReassign.error) {
+        return {
+          errorType: resolvedReassign.errorType,
+          diffMessage: resolvedReassign.diffMessage,
+          mentorHint: resolvedReassign.mentorHint,
+        };
+      }
+
+      const valCheck = validateValueForType(existing.type, resolvedReassign.expr, varName, env);
       if (valCheck.error) {
         return {
           errorType: 'type_mismatch',
@@ -877,6 +1496,7 @@ export function validateJavaProgram(
     requireMultiLineComment = false,
     requireJavadoc = false,
     mustKeepCodeText = [],
+    mockInputs = [],
   }
 ) {
   const raw = code || '';
@@ -919,7 +1539,76 @@ export function validateJavaProgram(
     });
   }
 
-  const activeCode = commentInfo.stripped;
+  let activeCode = commentInfo.stripped;
+
+  // 0.5 Scanner validation & mockInputs substitution (when mockInputs are provided)
+  if (Array.isArray(mockInputs) && mockInputs.length > 0) {
+    const importMatch = activeCode.match(/\bimport\s+java\.util\.Scanner\s*;/);
+    const classPos = activeCode.search(/\bpublic\s+class\b|\bclass\b/);
+    if (!importMatch || (classPos !== -1 && importMatch.index > classPos)) {
+      return buildResult({
+        diffMessage: 'ناقص استدعاء مكتبة Scanner قبل تعريف الكلاس.',
+        mentorHint:
+          'لازم نكتب import java.util.Scanner; في أول سطر فوق الكلاس عشان الجافا تعرف أداة Scanner!',
+        errorType: 'missing_scanner_import',
+      });
+    }
+
+    const scannerDeclMatch = activeCode.match(
+      /\bScanner\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*new\s+Scanner\s*\(\s*System\.in\s*\)\s*;/
+    );
+    if (!scannerDeclMatch) {
+      return buildResult({
+        diffMessage: 'لم يتم إنشاء كائن Scanner بشكل صحيح.',
+        mentorHint:
+          'لازم ننشئ الأوبجكت جوه main كده: Scanner input = new Scanner(System.in);',
+        errorType: 'missing_scanner_object',
+      });
+    }
+
+    const scannerVar = scannerDeclMatch[1];
+    let inputIdx = 0;
+    const callRegex = new RegExp(
+      `\\b${scannerVar}\\s*\\.\\s*(nextInt|nextDouble|nextFloat|next)\\s*\\(\\s*\\)(?:\\s*\\.\\s*charAt\\s*\\(\\s*0\\s*\\))?`,
+      'g'
+    );
+    let typeMismatchError = null;
+    activeCode = activeCode.replace(callRegex, (fullMatch, methodName) => {
+      if (inputIdx >= mockInputs.length) return fullMatch;
+      const val = String(mockInputs[inputIdx]);
+      inputIdx += 1;
+
+      if (fullMatch.includes('charAt')) {
+        return `'${val.charAt(0)}'`;
+      }
+      if (methodName === 'nextInt') {
+        if (!/^-?\d+$/.test(val.trim())) {
+          typeMismatchError = {
+            diffMessage: `دالة nextInt() لا تقبل القيمة "${val}".`,
+            mentorHint: `القيمة ${val} مش رقم صحيح! استخدمي nextDouble() أو nextFloat() للأرقام العشرية.`,
+          };
+        }
+        return val;
+      }
+      if (methodName === 'nextDouble') {
+        return val.includes('.') ? val : `${val}.0`;
+      }
+      if (methodName === 'nextFloat') {
+        return val.includes('.') ? `${val}f` : `${val}.0f`;
+      }
+      return `"${val}"`;
+    });
+
+    if (typeMismatchError) {
+      return buildResult({
+        ...typeMismatchError,
+        errorType: 'scanner_type_mismatch',
+      });
+    }
+
+    // Remove the Scanner declaration line so the body executor doesn't choke on `new Scanner(System.in)`
+    activeCode = activeCode.replace(scannerDeclMatch[0], '');
+  }
 
   // 1. Check public class <expectedClassName>
   const exactClassRegex = new RegExp(`\\bpublic\\s+class\\s+${expectedClassName}\\b`);
@@ -1104,7 +1793,9 @@ export function validateJavaProgram(
       passed: false,
       actualOutput,
       diffMessage: `مطلوب استخدام العلامة: ${missingOps.join(' ')}`,
-      mentorHint: `استخدمي علامة ${missingOps.join(' ')} عشان تدمجي القيم بدل ما تكتبي النتيجة بإيدك!`,
+      mentorHint: requireStringConcat
+        ? `استخدمي علامة ${missingOps.join(' ')} عشان تدمجي القيم بدل ما تكتبي النتيجة بإيدك!`
+        : `شطورة، بس لازم تستخدمي الاختصار/العلامة (${missingOps.join(' , ')}) جوه الكود بدل الشكل الطويل أو كتابة الناتج جاهز!`,
       errorType: 'missing_required_operator',
     });
   }

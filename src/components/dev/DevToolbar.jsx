@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useGameStore } from '../../store/useGameStore';
 import { palette } from '../../theme/palette';
+import { detectGpuInfo } from '../../utils/gpuDetector';
 
 const PAGE_STEPS = [
   'intro',
@@ -22,6 +23,7 @@ const PAGE_STEPS = [
 
 function DevToolbarInner() {
   const [isOpen, setIsOpen] = useState(false);
+  const gpuInfo = useMemo(() => detectGpuInfo(), []);
 
   const currentStep = useGameStore((state) => state.currentStep);
   const activePageId = useGameStore((state) => state.activePageId);
@@ -39,6 +41,9 @@ function DevToolbarInner() {
   const toggleDevUnlockAll = useGameStore((state) => state.toggleDevUnlockAll);
   const setDevForceCelebration = useGameStore((state) => state.setDevForceCelebration);
   const openLevel1Finale = useGameStore((state) => state.openLevel1Finale);
+  const openLevel2Finale = useGameStore((state) => state.openLevel2Finale);
+  const openLevel3Finale = useGameStore((state) => state.openLevel3Finale);
+  const openRewardsGallery = useGameStore((state) => state.openRewardsGallery);
   const devQuickLogin = useGameStore((state) => state.devQuickLogin);
   const devInjectMockKnowledge = useGameStore((state) => state.devInjectMockKnowledge);
   const devResetAll = useGameStore((state) => state.devResetAll);
@@ -114,6 +119,28 @@ function DevToolbarInner() {
           </div>
 
           <div className="space-y-3 text-xs">
+            {/* GPU Telemetry Badge */}
+            <div
+              className="rounded-lg border p-2 text-[11px]"
+              style={{
+                backgroundColor: gpuInfo.isDiscrete ? `${palette.green}1A` : `${palette.yellow}1A`,
+                borderColor: gpuInfo.isDiscrete ? palette.green : palette.yellow,
+                color: gpuInfo.isDiscrete ? palette.green : palette.yellow,
+              }}
+            >
+              <div className="font-bold">
+                {gpuInfo.isDiscrete ? '🟢 كارت منفصل (Discrete GPU)' : '🟡 كارت مدمج / Software'}
+              </div>
+              <div dir="ltr" className="mt-0.5 truncate font-mono text-[10px] text-[#FFF5FA]">
+                {gpuInfo.renderer}
+              </div>
+              {!gpuInfo.isDiscrete && (
+                <div className="mt-1 text-[10px] text-[#FDE68A]">
+                  فعّل High Performance للمتصفح من إعدادات رسوميات ويندوز
+                </div>
+              )}
+            </div>
+
             {/* Quick Teleport */}
             <div>
               <p className="mb-1.5 font-bold" style={{ color: palette.sky }}>
@@ -252,6 +279,96 @@ function DevToolbarInner() {
                 >
                   P8
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(2, 201);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 201 ? palette.gold : palette.base,
+                    borderColor: activePageId === 201 ? palette.gold : palette.surface1,
+                    color: activePageId === 201 ? palette.crust : palette.text,
+                  }}
+                >
+                  L2-P1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(2, 202);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 202 ? palette.gold : palette.base,
+                    borderColor: activePageId === 202 ? palette.gold : palette.surface1,
+                    color: activePageId === 202 ? palette.crust : palette.text,
+                  }}
+                >
+                  L2-P2
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(2, 203);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 203 ? palette.gold : palette.base,
+                    borderColor: activePageId === 203 ? palette.gold : palette.surface1,
+                    color: activePageId === 203 ? palette.crust : palette.text,
+                  }}
+                >
+                  L2-P3
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(2, 204);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 204 ? palette.gold : palette.base,
+                    borderColor: activePageId === 204 ? palette.gold : palette.surface1,
+                    color: activePageId === 204 ? palette.crust : palette.text,
+                  }}
+                >
+                  L2-P4
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(3, 303);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 303 ? palette.pink : palette.base,
+                    borderColor: activePageId === 303 ? palette.pink : palette.surface1,
+                    color: activePageId === 303 ? palette.crust : palette.text,
+                  }}
+                >
+                  L3-P3
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(3, 304);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 304 ? palette.pink : palette.base,
+                    borderColor: activePageId === 304 ? palette.pink : palette.surface1,
+                    color: activePageId === 304 ? palette.crust : palette.text,
+                  }}
+                >
+                  L3-P4
+                </button>
                 {PAGE_STEPS.map((step) => {
                   const active = currentStep === step;
                   return (
@@ -296,6 +413,57 @@ function DevToolbarInner() {
                   }}
                 >
                   Open Level 1 Video
+                </button>
+                <button
+                  type="button"
+                  onClick={openLevel2Finale}
+                  className="mc-btn cursor-pointer px-2.5 py-1 font-bold text-[11px]"
+                  style={{
+                    backgroundColor: `${palette.yellow}26`,
+                    borderColor: palette.yellow,
+                    color: palette.yellow,
+                  }}
+                >
+                  Open Level 2 Video
+                </button>
+                <button
+                  type="button"
+                  onClick={openLevel3Finale}
+                  className="mc-btn cursor-pointer px-2.5 py-1 font-bold text-[11px]"
+                  style={{
+                    backgroundColor: `${palette.green}26`,
+                    borderColor: palette.green,
+                    color: palette.green,
+                  }}
+                >
+                  Open Level 3 Video
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openRewardsGallery()}
+                  className="mc-btn cursor-pointer px-2.5 py-1 font-bold text-[11px]"
+                  style={{
+                    backgroundColor: `${palette.sky}26`,
+                    borderColor: palette.sky,
+                    color: palette.sky,
+                  }}
+                >
+                  Open Rewards Gallery
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sessionStorage.removeItem('dodo_intro_seen');
+                    window.location.reload();
+                  }}
+                  className="mc-btn cursor-pointer px-2.5 py-1 font-bold text-[11px]"
+                  style={{
+                    backgroundColor: `${palette.pink}26`,
+                    borderColor: palette.pink,
+                    color: palette.pink,
+                  }}
+                >
+                  🎬 إعادة شاشة دودو
                 </button>
               </div>
             </div>

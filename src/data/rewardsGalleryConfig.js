@@ -1,0 +1,32 @@
+export const REWARDS_GALLERY_CONFIG = [
+  {
+    levelId: 1,
+    title: 'المستوى الأول: كافيه مدام هناء',
+    client: 'مدام هناء',
+    rewardAmount: '$500',
+    checkImage: '/rewards/level1/check.png',
+    certificateImage: '/rewards/level1/certificate.png',
+    celebrationVideo: '/rewards/level1/celebration.mp4',
+    celebrationVideoFallback: '/51ce2595-1693-45a8-b8d4-16517f593edf.mp4',
+  },
+  {
+    levelId: 2,
+    title: 'المستوى الثاني: بنك أستاذ طلعت',
+    client: 'أستاذ طلعت بن عم طلعت',
+    rewardAmount: '$1,500',
+    checkImage: '/rewards/level2/check.png',
+    certificateImage: '/rewards/level2/certificate.png',
+    celebrationVideo: '/rewards/level2/celebration.mp4',
+    celebrationVideoFallback: null,
+  },
+  {
+    levelId: 3,
+    title: 'المستوى الثالث: ملايكة الرحمة',
+    client: 'الممرضة جورجينا',
+    rewardAmount: '$2,500',
+    checkImage: '/rewards/level3/check.png',
+    certificateImage: '/rewards/level3/certificate.png',
+    celebrationVideo: '/rewards/level3/celebration.mp4',
+    celebrationVideoFallback: null,
+  },
+];

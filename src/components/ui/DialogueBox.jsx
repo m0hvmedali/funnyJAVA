@@ -73,8 +73,7 @@ export default function DialogueBox({ dialogues: customDialogues, onFinish, onCo
 
   const displayName = userName.trim() || 'Developer';
   const formattedText = currentLine.text.replaceAll('{userName}', displayName);
-  const speakerColor =
-    currentLine.speaker === 'hana' ? palette.yellow : palette.grass;
+  const isMohamed = currentLine.speaker === 'mohamed';
 
   const handleNext = () => {
     if (!isLastLine) {
@@ -95,27 +94,27 @@ export default function DialogueBox({ dialogues: customDialogues, onFinish, onCo
       dir="rtl"
       className="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4"
     >
-      <div className="mc-panel-wood pointer-events-auto w-full max-w-3xl p-5">
+      <div className="coddy-mirror-panel pointer-events-auto w-full max-w-3xl p-5">
         <div className="mb-3 flex items-center justify-between gap-3">
           <span
-            className="mc-badge inline-flex items-center px-3.5 py-1 text-xs font-bold tracking-wide"
-            style={{
-              backgroundColor: speakerColor,
-              color: palette.crust,
-            }}
+            className={`inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-bold tracking-wide ${
+              isMohamed
+                ? 'border-[#38BDF8]/35 bg-[#38BDF8]/15 text-[#7DD3FC]'
+                : 'border-[#F472B6]/35 bg-[#F472B6]/15 text-[#FBCFE8]'
+            }`}
           >
             {currentLine.name}
           </span>
 
           <span
-            className="mc-slot px-2.5 py-0.5 font-mono text-xs font-bold"
+            className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-xs font-bold"
             style={{ color: palette.subtext }}
           >
             {dialogueIndex + 1} / {dialogues.length}
           </span>
         </div>
 
-        <div className="mc-slot min-h-[4.5rem] p-3">
+        <div className="coddy-glass-card min-h-[4.5rem] p-3.5">
           <TypewriterText
             key={dialogueIndex}
             text={formattedText}
@@ -128,15 +127,29 @@ export default function DialogueBox({ dialogues: customDialogues, onFinish, onCo
             {!isLineComplete ? 'اضغطي على الكلام عشان يظهر كامل' : ''}
           </span>
 
-          <button
-            type="button"
-            onClick={handleNext}
-            className={`mc-btn cursor-pointer px-5 py-2.5 text-sm ${
-              isLastLine ? 'mc-btn-grass' : 'mc-btn-water'
-            }`}
-          >
-            {isLastLine ? 'يلا نبدأ' : 'التالي'}
-          </button>
+          <div className="flex items-center gap-2">
+            {dialogueIndex > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLineComplete(false);
+                  setDialogueIndex(dialogueIndex - 1);
+                }}
+                className="coddy-btn-ghost cursor-pointer px-4 py-2.5 text-sm"
+              >
+                ← السابق
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleNext}
+              className={`cursor-pointer px-5 py-2.5 text-sm ${
+                isLastLine ? 'coddy-btn-success' : 'coddy-btn-primary'
+              }`}
+            >
+              {isLastLine ? 'يلا نبدأ' : 'التالي →'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

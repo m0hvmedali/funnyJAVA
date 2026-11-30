@@ -18,6 +18,14 @@ const JUDY_PINK = {
   edge: '#2A101E',
 };
 
+const ISLAND_LOOK_TARGETS = {
+  1: { x: -2.4, z: 1.55 },
+  2: { x: -1.3, z: 0.45 },
+  3: { x: 0.0, z: 1.5 },
+  4: { x: 1.3, z: 0.45 },
+  5: { x: 2.4, z: 1.55 },
+};
+
 function BlockyUserAvatar({ userPositionRef }) {
   const rootRef = useRef(null);
   const bodyRef = useRef(null);
@@ -35,11 +43,12 @@ function BlockyUserAvatar({ userPositionRef }) {
     const { lastKeystrokeTime, workspaceMode, viewMode, mapComputerOpen } =
       useGameStore.getState();
     const isTyping = Date.now() - lastKeystrokeTime < 450;
-    const isAtDesk = workspaceMode === 'desk' || (viewMode === 'map' && !mapComputerOpen);
+    const isStudioMapView = viewMode === 'map' && !mapComputerOpen;
+    const isDeskMode = viewMode === 'lesson' && workspaceMode === 'desk';
 
-    // Position Judy cleanly at the desk chair when on studio map or in desk mode
-    const targetX = isAtDesk ? -0.65 : isTyping ? -0.25 : -0.55;
-    const targetZ = isAtDesk ? -0.45 : isTyping ? -0.35 : 0.25;
+    // Standing pose in front of background desk facing the 3D floor map in Map View
+    const targetX = isStudioMapView ? -0.6 : isDeskMode ? -0.65 : isTyping ? -0.25 : -0.6;
+    const targetZ = isStudioMapView ? -1.15 : isDeskMode ? -1.78 : isTyping ? -1.35 : -1.15;
 
     const dx = targetX - rootRef.current.position.x;
     const dz = targetZ - rootRef.current.position.z;
@@ -48,12 +57,13 @@ function BlockyUserAvatar({ userPositionRef }) {
     rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, targetX, step);
     rootRef.current.position.z = THREE.MathUtils.lerp(rootRef.current.position.z, targetZ, step);
 
-    // Steppy blocky bounce on keystroke or walking (applied to bodyRef so nameplate stays steady)
+    // Gentle idle breathing/bobbing when standing, or steppy bounce when typing/walking
+    const idleBob = Math.sin(t * 2.4) * 0.022;
     const steppyBounce = isTyping
       ? Math.abs(Math.sin(t * 18)) * 0.04
       : isWalking
         ? Math.abs(Math.sin(t * 10)) * 0.06
-        : 0;
+        : idleBob;
     if (bodyRef.current) {
       bodyRef.current.position.y = THREE.MathUtils.lerp(
         bodyRef.current.position.y,
@@ -62,7 +72,8 @@ function BlockyUserAvatar({ userPositionRef }) {
       );
     }
 
-    const targetRotY = isTyping || workspaceMode === 'desk' ? Math.PI : Math.PI + 0.35;
+    // Face forward (+Z) toward the 3D floor map in Map View, or toward desk in Desk Mode
+    const targetRotY = isDeskMode || isTyping ? Math.PI : 0.16;
     rootRef.current.rotation.y = THREE.MathUtils.lerp(
       rootRef.current.rotation.y,
       targetRotY,
@@ -293,42 +304,56 @@ function BlockyMentorAvatar() {
 
     const t = state.clock.elapsedTime;
     const step = 1 - Math.exp(-8 * delta);
-    const { combo, workspaceMode, viewMode, mapComputerOpen } = useGameStore.getState();
+    const { combo, workspaceMode, viewMode, mapComputerOpen, hoveredLevelId } =
+      useGameStore.getState();
     const isStudioMapView = viewMode === 'map' && !mapComputerOpen;
+    const isDeskMode = viewMode === 'lesson' && workspaceMode === 'desk';
 
-    // Independent station for Eng. Mohamed at the desk (or on the side in desk mode)
-    const targetX = isStudioMapView ? 1.05 : workspaceMode === 'desk' ? 2.15 : 1.55;
-    const targetY = workspaceMode === 'desk' ? 0.35 : 0;
-    const targetZ = isStudioMapView ? -0.38 : workspaceMode === 'desk' ? -0.75 : 0.25;
+    // Eng. Mohamed stands next to Judy in front of the background desk, facing forward toward the 3D map
+    const targetX = isStudioMapView ? 0.65 : isDeskMode ? 2.15 : 0.65;
+    const targetY = isDeskMode ? 0.35 : 0;
+    const targetZ = isStudioMapView ? -1.15 : isDeskMode ? -0.75 : -1.15;
 
     rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, targetX, step * 0.7);
     rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, targetY, step * 0.7);
     rootRef.current.position.z = THREE.MathUtils.lerp(rootRef.current.position.z, targetZ, step * 0.7);
 
+    const idleBob = Math.sin(t * 2.1 + 0.8) * 0.022;
     const bounce =
       mentorState === 'happy' || combo >= 10
         ? Math.abs(Math.sin(t * 5)) * 0.1
-        : 0;
+        : idleBob;
     if (bodyRef.current) {
       bodyRef.current.position.y = THREE.MathUtils.lerp(bodyRef.current.position.y, bounce, step);
     }
 
+    // Face forward (+Z) toward the floor map with slight angle toward hovered island
+    const hoveredTarget = hoveredLevelId ? ISLAND_LOOK_TARGETS[hoveredLevelId] : null;
+    const lookYaw = hoveredTarget
+      ? Math.atan2(hoveredTarget.x - targetX, Math.max(0.6, hoveredTarget.z - targetZ)) * 0.65
+      : 0;
+
     const targetRotY = isStudioMapView
-      ? Math.PI - 0.3
-      : workspaceMode === 'desk'
+      ? -0.18 + lookYaw * 0.35
+      : isDeskMode
         ? -0.35
-        : Math.PI - 0.55;
+        : -0.15;
     rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, step);
 
-    // Stepped discrete head expressions + subtle speaking nod when audio plays
+    // Stepped discrete head expressions + look toward hovered island + speaking nod
     if (headRef.current) {
-      const steppedYaw =
-        mentorState === 'thinking'
+      const steppedYaw = hoveredTarget
+        ? lookYaw * 0.65
+        : mentorState === 'thinking'
           ? Math.sin(t * 2.0) * 0.14
-          : Math.round(Math.sin(t * 3.2) * 2) * 0.12;
+          : Math.round(Math.sin(t * 2.4) * 2) * 0.08;
       const targetHeadZ =
         mentorState === 'hint' ? 0.22 : mentorState === 'thinking' ? -0.18 : 0;
-      const targetHeadX = mentorSpeaking ? Math.sin(t * 7.5) * 0.065 : 0;
+      const targetHeadX = hoveredTarget
+        ? 0.22
+        : mentorSpeaking
+          ? Math.sin(t * 7.5) * 0.065
+          : 0.08;
       headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, steppedYaw, step);
       headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, targetHeadZ, step);
       headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, targetHeadX, step);
@@ -340,13 +365,17 @@ function BlockyMentorAvatar() {
           ? -0.9 + Math.sin(t * 8) * 0.25
           : mentorState === 'thinking'
             ? -0.65
-            : 0;
+            : hoveredTarget
+              ? -0.58
+              : 0;
       const rightGesture =
         mentorState === 'thinking'
           ? 0
-          : mentorSpeaking
-            ? -0.28 + Math.sin(t * 5.5) * 0.12
-            : -cheer * 0.5;
+          : hoveredTarget
+            ? -0.45
+            : mentorSpeaking
+              ? -0.28 + Math.sin(t * 5.5) * 0.12
+              : -cheer * 0.5;
       leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, cheer, step);
       rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
         rightArmRef.current.rotation.x,

@@ -1,5 +1,4 @@
 import { useGameStore } from '../../store/useGameStore';
-import { palette } from '../../theme/palette';
 
 export default function WorkspaceLayout({ children, rightPanel, leftPanel }) {
   const workspaceMode = useGameStore((state) => state.workspaceMode);
@@ -17,22 +16,23 @@ export default function WorkspaceLayout({ children, rightPanel, leftPanel }) {
     );
   }
 
-  /* Desk Mode: Mounted Inside 3D In-World Voxel Monitor (<Html transform>) */
+  /* Desk Mode: Pure 2D Native HiDPI DOM Overlay (no matrix3d / CSS scale) */
   return (
     <div
       dir="rtl"
-      className="flex h-full w-full flex-row gap-3 p-3"
-      style={{ backgroundColor: palette.crust }}
+      className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-3 pb-4 pt-16 sm:px-6"
     >
-      {/* Right Column (42%): Stone & Wood Notes / Guidelines */}
-      <section className="mc-panel-stone flex h-full w-[42%] min-w-0 shrink-0 flex-col overflow-y-auto p-3.5">
-        {rightPanel}
-      </section>
+      <div className="coddy-mirror-panel pointer-events-auto flex h-full max-h-[82vh] w-full max-w-6xl flex-row overflow-hidden">
+        {/* Right Column (42%): Notes / Guidelines */}
+        <section className="flex h-full w-[42%] min-w-0 shrink-0 flex-col overflow-y-auto border-l border-white/10 bg-white/[0.02] p-3.5">
+          {rightPanel}
+        </section>
 
-      {/* Left Column (58%): Monaco IDE / Interactive Voxel Game */}
-      <section className="mc-panel flex h-full min-h-0 w-[58%] min-w-0 flex-1 flex-col overflow-hidden">
-        {leftPanel}
-      </section>
+        {/* Left Column (58%): Monaco IDE / Interactive Game */}
+        <section className="flex h-full min-h-0 w-[58%] min-w-0 flex-1 flex-col overflow-hidden">
+          {leftPanel}
+        </section>
+      </div>
     </div>
   );
 }
