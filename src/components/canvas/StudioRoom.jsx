@@ -180,7 +180,59 @@ function VoxelBrickWalls() {
   );
 }
 
-function LaptopMarqueeScreen() {
+// ─── Mechanical Key Click Synth (Web Audio API - Zero External Files) ────────
+let sharedAudioCtx = null;
+
+function playKeyClick() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+    const now = sharedAudioCtx.currentTime;
+
+    // 1. Crisp switch click (short bandpass noise burst)
+    const bufferSize = Math.floor(sharedAudioCtx.sampleRate * 0.018);
+    const noiseBuffer = sharedAudioCtx.createBuffer(1, bufferSize, sharedAudioCtx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+    }
+    const noise = sharedAudioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = sharedAudioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2400, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const noiseGain = sharedAudioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.28, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+    noise.connect(filter).connect(noiseGain).connect(sharedAudioCtx.destination);
+    noise.start(now);
+
+    // 2. Soft keycap "thock" body
+    const osc = sharedAudioCtx.createOscillator();
+    const oscGain = sharedAudioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(300, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.035);
+
+    oscGain.gain.setValueAtTime(0.18, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+    osc.connect(oscGain).connect(sharedAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.038);
+  } catch {
+    // Ignore audio errors if blocked by browser autoplay policy
+  }
+}
+
+function LaptopMarqueeScreen({ typedText = '' }) {
   const { canvas, texture } = useMemo(() => {
     const c = document.createElement('canvas');
     c.width = 512;
@@ -193,8 +245,12 @@ function LaptopMarqueeScreen() {
   }, []);
 
   const lastDrawRef = useRef(0);
-
   const texRef = useRef(texture);
+  const typedTextRef = useRef(typedText);
+
+  useEffect(() => {
+    typedTextRef.current = typedText;
+  }, [typedText]);
 
   useEffect(() => {
     texRef.current = texture;
@@ -238,26 +294,49 @@ function LaptopMarqueeScreen() {
     const topW = ctx.measureText(topText).width;
     const topOffset = (now * 75) % topW;
     for (let x = -topOffset; x < W + topW; x += topW) {
-      ctx.fillText(topText, x, 68);
+      ctx.fillText(topText, x, 64);
     }
 
-    // 5. Middle Row: "loading....." + thin progress bar
-    const dotCount = (Math.floor(now * 3) % 5) + 1;
-    const dots = '.'.repeat(dotCount);
-    ctx.font = 'bold 32px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#34D399';
-    ctx.fillText(`loading${dots}`, W / 2, 152);
+    // 5. Middle Row: Live Typed Output OR "loading....."
+    const currentText = typedTextRef.current;
+    if (currentText.length > 0) {
+      const boxW = 420;
+      const boxH = 74;
+      const boxX = (W - boxW) / 2;
+      const boxY = 123;
 
-    const barW = 280;
-    const barH = 10;
-    const barX = (W - barW) / 2;
-    const barY = 186;
-    ctx.fillStyle = '#2A1B3D';
-    ctx.fillRect(barX, barY, barW, barH);
-    const prog = (now * 0.45) % 1;
-    ctx.fillStyle = '#34D399';
-    ctx.fillRect(barX, barY, barW * prog, barH);
+      ctx.fillStyle = '#1E1430';
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeStyle = '#F472B6';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      const blink = Math.floor(now * 2.5) % 2 === 0 ? '|' : ' ';
+      const isJudy = currentText.toLowerCase().includes('judy');
+      const displayStr = isJudy ? `> ${currentText} 🩷${blink}` : `> ${currentText}${blink}`;
+
+      ctx.font = 'bold 40px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isJudy ? '#F472B6' : '#34D399';
+      ctx.fillText(displayStr, W / 2, boxY + boxH / 2 + 2);
+    } else {
+      const dotCount = (Math.floor(now * 3) % 5) + 1;
+      const dots = '.'.repeat(dotCount);
+      ctx.font = 'bold 32px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#34D399';
+      ctx.fillText(`loading${dots}`, W / 2, 152);
+
+      const barW = 280;
+      const barH = 10;
+      const barX = (W - barW) / 2;
+      const barY = 186;
+      ctx.fillStyle = '#2A1B3D';
+      ctx.fillRect(barX, barY, barW, barH);
+      const prog = (now * 0.45) % 1;
+      ctx.fillStyle = '#34D399';
+      ctx.fillRect(barX, barY, barW * prog, barH);
+    }
 
     // 6. Bottom Marquee Row (opposite direction: rightward)
     const botText = '  دودو    دودو    🩷    دودو    دودو    🩷  ';
@@ -297,14 +376,127 @@ const JUDY_KEYS = [
   { label: 'y', x: 0.135 },
 ];
 
+const KEY_REST_Y = 0.048;
+const KEY_PRESSED_Y = 0.039;
+
+function VoxelKey({ label, x, isPressed, interactive, onPress }) {
+  const groupRef = useRef(null);
+
+  useFrame(() => {
+    if (!groupRef.current) return;
+    const targetY = isPressed ? KEY_PRESSED_Y : KEY_REST_Y;
+    groupRef.current.position.y = THREE.MathUtils.lerp(
+      groupRef.current.position.y,
+      targetY,
+      0.38
+    );
+  });
+
+  return (
+    <group
+      ref={groupRef}
+      position={[x, KEY_REST_Y, 0.03]}
+      onPointerOver={(e) => {
+        if (!interactive) return;
+        e.stopPropagation();
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={(e) => {
+        if (!interactive) return;
+        e.stopPropagation();
+        document.body.style.cursor = '';
+      }}
+      onPointerDown={(e) => {
+        if (!interactive) return;
+        e.stopPropagation();
+        onPress(label);
+      }}
+    >
+      <mesh castShadow>
+        <boxGeometry args={[0.072, 0.018, 0.082]} />
+        <meshStandardMaterial
+          color={isPressed ? '#4A2559' : '#2A1F3D'}
+          emissive={isPressed ? '#F472B6' : '#000000'}
+          emissiveIntensity={isPressed ? 0.55 : 0}
+          roughness={0.55}
+        />
+        <Edges threshold={15} color="#F472B6" />
+      </mesh>
+      <Text
+        position={[0, 0.011, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        fontSize={0.042}
+        fontWeight={800}
+        anchorX="center"
+        anchorY="middle"
+        color={isPressed ? '#FBCFE8' : '#FFF5FA'}
+        raycast={() => null}
+      >
+        {label}
+      </Text>
+    </group>
+  );
+}
+
 function VoxelLaptop({ position = [0, 0.84, 0.14], monitorStatus = 'offline' }) {
   const laptopZoomed = useGameStore((state) => state.laptopZoomed);
   const setLaptopZoomed = useGameStore((state) => state.setLaptopZoomed);
   const viewMode = useGameStore((state) => state.viewMode);
   const mapComputerOpen = useGameStore((state) => state.mapComputerOpen);
   const [hovered, setHovered] = useState(false);
+  const [typedText, setTypedText] = useState('');
+  const [pressedKey, setPressedKey] = useState(null);
+  const releaseTimersRef = useRef({});
 
   const canZoom = viewMode === 'map' && !mapComputerOpen && !laptopZoomed;
+  const canType = viewMode === 'map' && !mapComputerOpen;
+
+  const triggerKeyPress = (char) => {
+    playKeyClick();
+    setPressedKey(char);
+
+    if (releaseTimersRef.current[char]) {
+      clearTimeout(releaseTimersRef.current[char]);
+    }
+    releaseTimersRef.current[char] = setTimeout(() => {
+      setPressedKey((prev) => (prev === char ? null : prev));
+    }, 140);
+
+    setTypedText((prev) => {
+      const next = prev + char;
+      return next.length > 10 ? next.slice(-10) : next;
+    });
+  };
+
+  useEffect(() => {
+    const timers = releaseTimersRef.current;
+    return () => {
+      Object.values(timers).forEach(clearTimeout);
+    };
+  }, []);
+
+  // Physical keyboard support while zoomed into the laptop
+  useEffect(() => {
+    if (!laptopZoomed) return undefined;
+
+    const handleKeyDown = (e) => {
+      if (e.repeat) return;
+      const key = e.key.toLowerCase();
+
+      if (key === 'backspace') {
+        playKeyClick();
+        setTypedText((prev) => prev.slice(0, -1));
+        return;
+      }
+
+      if (['j', 'u', 'd', 'y'].includes(key)) {
+        triggerKeyPress(key);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [laptopZoomed]);
 
   useEffect(() => {
     if (!canZoom || !hovered) return undefined;
@@ -347,26 +539,19 @@ function VoxelLaptop({ position = [0, 0.84, 0.14], monitorStatus = 'offline' }) 
     >
       <VoxelBlock position={[0, 0.02, 0]} args={[0.52, 0.04, 0.36]} color={palette.surface2} />
 
-      {/* Real 3D Keyboard with ONLY 4 separate keys: j u d y */}
+      {/* Real 3D Keyboard with 4 interactive keys: j u d y */}
       {JUDY_KEYS.map((k) => (
-        <group key={k.label} position={[k.x, 0.048, 0.03]}>
-          <mesh castShadow>
-            <boxGeometry args={[0.072, 0.018, 0.082]} />
-            <meshStandardMaterial color="#2A1F3D" roughness={0.6} />
-            <Edges threshold={15} color="#F472B6" />
-          </mesh>
-          <Text
-            position={[0, 0.011, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            fontSize={0.042}
-            fontWeight={800}
-            anchorX="center"
-            anchorY="middle"
-            color="#FFF5FA"
-          >
-            {k.label}
-          </Text>
-        </group>
+        <VoxelKey
+          key={k.label}
+          label={k.label}
+          x={k.x}
+          isPressed={pressedKey === k.label}
+          interactive={laptopZoomed || canType}
+          onPress={(char) => {
+            if (canZoom) setLaptopZoomed(true);
+            triggerKeyPress(char);
+          }}
+        />
       ))}
 
       <group position={[0, 0.04, -0.16]} rotation={[-0.28, 0, 0]}>
@@ -376,7 +561,7 @@ function VoxelLaptop({ position = [0, 0.84, 0.14], monitorStatus = 'offline' }) 
           <meshToonMaterial color={screenColor} />
           <Edges threshold={15} color={palette.crust} />
         </mesh>
-        <LaptopMarqueeScreen />
+        <LaptopMarqueeScreen typedText={typedText} />
       </group>
     </group>
   );
