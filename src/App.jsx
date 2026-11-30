@@ -8,6 +8,7 @@ import Level2FinaleModal from './components/ui/Level2FinaleModal';
 import Level3FinaleModal from './components/ui/Level3FinaleModal';
 import RewardsGalleryPage from './components/ui/RewardsGalleryPage';
 import MentorSideBubble from './components/ui/MentorSideBubble';
+import DodyStickyNote from './components/ui/DodyStickyNote';
 import DevToolbar from './components/dev/DevToolbar';
 import JourneyMap, { StudioMapTopBar } from './components/layout/JourneyMap';
 import LevelStoryBubble from './components/ui/LevelStoryBubble';
@@ -182,6 +183,9 @@ export default function App() {
 
       {/* Rewards & Certificates Showcase */}
       <RewardsGalleryPage />
+
+      {/* Floating Microsoft Sticky Notes ("Dody sticky note") */}
+      {!showIntro && <DodyStickyNote />}
 
       {/* Developer Toolbar (enabled in production by explicit exception) */}
       <DevToolbar />
