@@ -148,13 +148,42 @@ export const LEVELS_REGISTRY = [
     shortName: 'If Statements',
     topic: 'If Statements',
     modelUrl: '/models/lvl4.glb',
-    status: 'locked',
-    unlocked: false,
+    status: 'inProgress',
+    unlocked: true,
     biome: 'justice',
     story:
       '«قضية غامضة ومفيش واسطة! البسي بدلة المحقق مع زين بيه وطبّقي القانون والقرارات الحاسمة بالـ If Conditions.»',
-    subtitle: 'If Conditions & Decisions',
-    pages: [],
+    subtitle: 'Justice Decision Engine (If Statements)',
+    pages: [
+      {
+        id: 401,
+        title: 'المحطة 1: بوابة الأدلة (Relational Operators, if, if-else & Even/Odd)',
+        description:
+          'خريطة جمل التحكم، معاملات المقارنة الستة، الفرق بين = و ==، جملة if و if-else، ومسألة الزوجي والفردي.',
+        implemented: true,
+      },
+      {
+        id: 402,
+        title: 'المحطة 2: فرز المشتبهين (if - else if - else, Path Structures & Grading Ladder)',
+        description:
+          'سلم if - else if - else، مقارنة هياكل المسارات الثلاثة، مقارنة رقمين، وسلم التقديرات الخماسي.',
+        implemented: true,
+      },
+      {
+        id: 403,
+        title: 'المحطة 3: غرفة الاستجواب (Logical Operators &&, ||, ! & Range Check)',
+        description:
+          'المعاملات المنطقية الثلاثة، منع سلسلة المقارنات (No Chaining)، وفحص النطاق بين 0 و 100.',
+        implemented: true,
+      },
+      {
+        id: 404,
+        title: 'المحطة 4: لحظة الحقيقة والقبض على أخو زين بيه (Nested if inside if)',
+        description:
+          'الشروط المتداخلة الحقيقية (if داخل if) وإصدار أمر القبض العادل دون وسايط.',
+        implemented: true,
+      },
+    ],
   },
   {
     id: 5,
@@ -162,12 +191,41 @@ export const LEVELS_REGISTRY = [
     shortName: 'Switch',
     topic: 'Switch Statement',
     modelUrl: '/models/lvl5.glb',
-    status: 'locked',
-    unlocked: false,
+    status: 'inProgress',
+    unlocked: true,
     biome: 'antiques',
     story:
       '«الخواجة فاتح ورشة الأنتيكات والتحف النادرة، والاختيارات كتير ومتشعبة! رتّبي له كل حاجة بشياكة الـ Switch.»',
-    subtitle: 'Switch Statement',
-    pages: [],
+    subtitle: 'Antique Workshop Switch System',
+    pages: [
+      {
+        id: 501,
+        title: 'المحطة 1: ركن الميداليات التاريخية (switch Syntax, int, break & default)',
+        description:
+          'بنية جملة switch مع الأرقام الصحيحة int، ودور break و default، وتحدي ميداليات السباق.',
+        implemented: true,
+      },
+      {
+        id: 502,
+        title: 'المحطة 2: تقييم التحف وفخ غياب break (char switch & Program without break)',
+        description:
+          'استخدام switch مع الحروف char عبر next().charAt(0)، وفهم السقوط المتتالي (Fall-through) عند غياب break.',
+        implemented: true,
+      },
+      {
+        id: 503,
+        title: 'المحطة 3: إضاءة فاترينة التحف (Grouped Cases — Light Bulb Lifetime)',
+        description:
+          'دمج الحالات المتشابهة في switch بدون break بينها لمنع تكرار الكود.',
+        implemented: true,
+      },
+      {
+        id: 504,
+        title: 'المحطة 4: كاشير المزاد (Menu Calculator & Final Graduation)',
+        description:
+          'بناء القوائم الحسابية التفاعلية عبر switch وأقواس الجمع داخل الطباعة.',
+        implemented: true,
+      },
+    ],
   },
 ];

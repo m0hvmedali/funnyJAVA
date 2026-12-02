@@ -43,6 +43,8 @@ function DevToolbarInner() {
   const openLevel1Finale = useGameStore((state) => state.openLevel1Finale);
   const openLevel2Finale = useGameStore((state) => state.openLevel2Finale);
   const openLevel3Finale = useGameStore((state) => state.openLevel3Finale);
+  const openLevel4Finale = useGameStore((state) => state.openLevel4Finale);
+  const openLevel5Finale = useGameStore((state) => state.openLevel5Finale);
   const openRewardsGallery = useGameStore((state) => state.openRewardsGallery);
   const devQuickLogin = useGameStore((state) => state.devQuickLogin);
   const devInjectMockKnowledge = useGameStore((state) => state.devInjectMockKnowledge);
@@ -369,6 +371,126 @@ function DevToolbarInner() {
                 >
                   L3-P4
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(4, 401);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 401 ? palette.gold : palette.base,
+                    borderColor: activePageId === 401 ? palette.gold : palette.surface1,
+                    color: activePageId === 401 ? palette.crust : palette.text,
+                  }}
+                >
+                  L4-P1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(4, 402);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 402 ? palette.gold : palette.base,
+                    borderColor: activePageId === 402 ? palette.gold : palette.surface1,
+                    color: activePageId === 402 ? palette.crust : palette.text,
+                  }}
+                >
+                  L4-P2
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(4, 403);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 403 ? palette.gold : palette.base,
+                    borderColor: activePageId === 403 ? palette.gold : palette.surface1,
+                    color: activePageId === 403 ? palette.crust : palette.text,
+                  }}
+                >
+                  L4-P3
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(4, 404);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 404 ? palette.gold : palette.base,
+                    borderColor: activePageId === 404 ? palette.gold : palette.surface1,
+                    color: activePageId === 404 ? palette.crust : palette.text,
+                  }}
+                >
+                  L4-P4
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(5, 501);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 501 ? palette.gold : palette.base,
+                    borderColor: activePageId === 501 ? palette.gold : palette.surface1,
+                    color: activePageId === 501 ? palette.crust : palette.text,
+                  }}
+                >
+                  L5-P1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(5, 502);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 502 ? palette.gold : palette.base,
+                    borderColor: activePageId === 502 ? palette.gold : palette.surface1,
+                    color: activePageId === 502 ? palette.crust : palette.text,
+                  }}
+                >
+                  L5-P2
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(5, 503);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 503 ? palette.gold : palette.base,
+                    borderColor: activePageId === 503 ? palette.gold : palette.surface1,
+                    color: activePageId === 503 ? palette.crust : palette.text,
+                  }}
+                >
+                  L5-P3
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStarted(true);
+                    setActivePage(5, 504);
+                  }}
+                  className="mc-btn cursor-pointer px-2 py-1 font-mono text-[11px]"
+                  style={{
+                    backgroundColor: activePageId === 504 ? palette.gold : palette.base,
+                    borderColor: activePageId === 504 ? palette.gold : palette.surface1,
+                    color: activePageId === 504 ? palette.crust : palette.text,
+                  }}
+                >
+                  L5-P4
+                </button>
                 {PAGE_STEPS.map((step) => {
                   const active = currentStep === step;
                   return (
@@ -437,6 +559,30 @@ function DevToolbarInner() {
                   }}
                 >
                   Open Level 3 Video
+                </button>
+                <button
+                  type="button"
+                  onClick={openLevel4Finale}
+                  className="mc-btn cursor-pointer px-2.5 py-1 font-bold text-[11px]"
+                  style={{
+                    backgroundColor: `${palette.gold}26`,
+                    borderColor: palette.gold,
+                    color: palette.gold,
+                  }}
+                >
+                  Open Level 4 Video
+                </button>
+                <button
+                  type="button"
+                  onClick={openLevel5Finale}
+                  className="mc-btn cursor-pointer px-2.5 py-1 font-bold text-[11px]"
+                  style={{
+                    backgroundColor: `${palette.pink}26`,
+                    borderColor: palette.pink,
+                    color: palette.pink,
+                  }}
+                >
+                  Open Level 5 Video
                 </button>
                 <button
                   type="button"

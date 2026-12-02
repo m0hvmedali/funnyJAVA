@@ -51,6 +51,10 @@ export const useGameStore = create(
       isLevel2FinaleOpen: false,
       level3FinaleWatched: false,
       isLevel3FinaleOpen: false,
+      level4FinaleWatched: false,
+      isLevel4FinaleOpen: false,
+      level5FinaleWatched: false,
+      isLevel5FinaleOpen: false,
 
       // Rewards & Certificates Gallery State
       isRewardsGalleryOpen: false,
@@ -255,6 +259,28 @@ export const useGameStore = create(
         set((state) => ({
           isLevel3FinaleOpen: false,
           level3FinaleWatched: markWatched ? true : state.level3FinaleWatched,
+          viewMode: 'map',
+          mapComputerOpen: false,
+          studioFocusMode: false,
+        })),
+
+      openLevel4Finale: () => set({ isLevel4FinaleOpen: true }),
+
+      closeLevel4Finale: (markWatched = true) =>
+        set((state) => ({
+          isLevel4FinaleOpen: false,
+          level4FinaleWatched: markWatched ? true : state.level4FinaleWatched,
+          viewMode: 'map',
+          mapComputerOpen: false,
+          studioFocusMode: false,
+        })),
+
+      openLevel5Finale: () => set({ isLevel5FinaleOpen: true }),
+
+      closeLevel5Finale: (markWatched = true) =>
+        set((state) => ({
+          isLevel5FinaleOpen: false,
+          level5FinaleWatched: markWatched ? true : state.level5FinaleWatched,
           viewMode: 'map',
           mapComputerOpen: false,
           studioFocusMode: false,

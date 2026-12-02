@@ -52,6 +52,8 @@ export default function CoddyJavaIDE({
   requireJavadoc = false,
   mustKeepCodeText = [],
   mockInputs = [],
+  testCases = [],
+  requireSwitch = false,
   hints = [],
   successMessage,
   nextButtonLabel,
@@ -203,6 +205,8 @@ export default function CoddyJavaIDE({
       requireJavadoc,
       mustKeepCodeText,
       mockInputs,
+      testCases,
+      requireSwitch,
     });
     setRunResult(result);
 

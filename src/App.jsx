@@ -6,6 +6,8 @@ import KnowledgeVaultModal from './components/ui/KnowledgeVaultModal';
 import Level1FinaleModal from './components/ui/Level1FinaleModal';
 import Level2FinaleModal from './components/ui/Level2FinaleModal';
 import Level3FinaleModal from './components/ui/Level3FinaleModal';
+import Level4FinaleModal from './components/ui/Level4FinaleModal';
+import Level5FinaleModal from './components/ui/Level5FinaleModal';
 import RewardsGalleryPage from './components/ui/RewardsGalleryPage';
 import MentorSideBubble from './components/ui/MentorSideBubble';
 import DodyStickyNote from './components/ui/DodyStickyNote';
@@ -27,6 +29,14 @@ import L3Station1 from './levels/level3/L3Station1';
 import L3Station2 from './levels/level3/L3Station2';
 import L3Station3 from './levels/level3/L3Station3';
 import L3Station4 from './levels/level3/L3Station4';
+import L4Station1 from './levels/level4/L4Station1';
+import L4Station2 from './levels/level4/L4Station2';
+import L4Station3 from './levels/level4/L4Station3';
+import L4Station4 from './levels/level4/L4Station4';
+import L5Station1 from './levels/level5/L5Station1';
+import L5Station2 from './levels/level5/L5Station2';
+import L5Station3 from './levels/level5/L5Station3';
+import L5Station4 from './levels/level5/L5Station4';
 import { useEffect, useState } from 'react';
 import DodoCinematicIntro from './components/ui/DodoCinematicIntro';
 import { useGameStore } from './store/useGameStore';
@@ -80,6 +90,30 @@ function ActivePageRenderer() {
   }
   if (activeLevelId === 3 && activePageId === 304) {
     return <L3Station4 />;
+  }
+  if (activeLevelId === 4 && activePageId === 401) {
+    return <L4Station1 />;
+  }
+  if (activeLevelId === 4 && activePageId === 402) {
+    return <L4Station2 />;
+  }
+  if (activeLevelId === 4 && activePageId === 403) {
+    return <L4Station3 />;
+  }
+  if (activeLevelId === 4 && activePageId === 404) {
+    return <L4Station4 />;
+  }
+  if (activeLevelId === 5 && activePageId === 501) {
+    return <L5Station1 />;
+  }
+  if (activeLevelId === 5 && activePageId === 502) {
+    return <L5Station2 />;
+  }
+  if (activeLevelId === 5 && activePageId === 503) {
+    return <L5Station3 />;
+  }
+  if (activeLevelId === 5 && activePageId === 504) {
+    return <L5Station4 />;
   }
 
   return null;
@@ -180,6 +214,8 @@ export default function App() {
       <Level1FinaleModal />
       <Level2FinaleModal />
       <Level3FinaleModal />
+      <Level4FinaleModal />
+      <Level5FinaleModal />
 
       {/* Rewards & Certificates Showcase */}
       <RewardsGalleryPage />

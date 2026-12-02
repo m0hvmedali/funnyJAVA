@@ -258,6 +258,358 @@ function extractMainBody(code) {
   return code.slice(start, i - 1);
 }
 
+function findMatchingParen(str, openIdx) {
+  let depth = 0;
+  for (let k = openIdx; k < str.length; k += 1) {
+    const ch = str[k];
+    if (ch === '"' || ch === "'") {
+      k += 1;
+      while (k < str.length) {
+        if (str[k] === '\\') k += 2;
+        else if (str[k] === ch) break;
+        else k += 1;
+      }
+      continue;
+    }
+    if (ch === '(') depth += 1;
+    else if (ch === ')') {
+      depth -= 1;
+      if (depth === 0) return k;
+    }
+  }
+  return -1;
+}
+
+function findMatchingBrace(str, openIdx) {
+  let depth = 0;
+  for (let k = openIdx; k < str.length; k += 1) {
+    const ch = str[k];
+    if (ch === '"' || ch === "'") {
+      k += 1;
+      while (k < str.length) {
+        if (str[k] === '\\') k += 2;
+        else if (str[k] === ch) break;
+        else k += 1;
+      }
+      continue;
+    }
+    if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) return k;
+    }
+  }
+  return -1;
+}
+
+function detectIfExamTraps(activeCode) {
+  let i = 0;
+  while (i < activeCode.length) {
+    const ch = activeCode[i];
+    if (ch === '"' || ch === "'") {
+      i += 1;
+      while (i < activeCode.length) {
+        if (activeCode[i] === '\\') i += 2;
+        else if (activeCode[i] === ch) {
+          i += 1;
+          break;
+        } else i += 1;
+      }
+      continue;
+    }
+    const rest = activeCode.slice(i);
+    const ifMatch = rest.match(/^(?:\belse\s+)?\bif\s*\(/);
+    if (ifMatch && (i === 0 || !/[A-Za-z0-9_$]/.test(activeCode[i - 1]))) {
+      const openParen = i + ifMatch[0].length - 1;
+      const closeParen = findMatchingParen(activeCode, openParen);
+      if (closeParen !== -1) {
+        const cond = activeCode.slice(openParen + 1, closeParen).trim();
+        // Trap 1: Semicolon immediately after if (...)
+        const afterParen = activeCode.slice(closeParen + 1).trimStart();
+        if (afterParen.startsWith(';')) {
+          return {
+            errorType: 'if_semicolon_trap',
+            diffMessage: 'تم وضع فاصلة منقوطة ; مباشرة بعد شرط if.',
+            mentorHint:
+              'انتبهي يا بشمهندسة! وضع فاصلة منقوطة ; بعد القوس مباشرة ينهي جملة if ويجعل الكود الذي تحتها يتنفذ دائماً بغض النظر عن الشرط.',
+          };
+        }
+        // Trap 2: Single '=' instead of '==' inside if (...)
+        const strippedQuotes = cond.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+        if (/(?<![=!<>])=(?!=)/.test(strippedQuotes)) {
+          return {
+            errorType: 'if_assignment_trap',
+            diffMessage: 'استخدام = بدل == داخل شرط if.',
+            mentorHint:
+              'انتبهي! a = b تضع قيمة b داخل a، أما للمقارنة هل يساويه أم لا نستخدم ==.',
+          };
+        }
+        i = closeParen + 1;
+        continue;
+      }
+    }
+    i += 1;
+  }
+  return null;
+}
+
+function stripOuterParens(expr) {
+  let s = expr.trim();
+  while (s.startsWith('(') && s.endsWith(')')) {
+    const closeIdx = findMatchingParen(s, 0);
+    if (closeIdx === s.length - 1) {
+      s = s.slice(1, -1).trim();
+    } else {
+      break;
+    }
+  }
+  return s;
+}
+
+function findTopLevelBinaryOp(expr, op) {
+  let depth = 0;
+  for (let i = 0; i <= expr.length - op.length; i += 1) {
+    const ch = expr[i];
+    if (ch === '"' || ch === "'") {
+      i += 1;
+      while (i < expr.length) {
+        if (expr[i] === '\\') i += 2;
+        else if (expr[i] === ch) break;
+        else i += 1;
+      }
+      continue;
+    }
+    if (ch === '(') depth += 1;
+    else if (ch === ')') depth -= 1;
+    else if (depth === 0 && expr.slice(i, i + op.length) === op) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function evaluateBooleanExpression(rawCond, env) {
+  const cond = stripOuterParens(rawCond);
+  if (cond === 'true') return { matched: true, value: true };
+  if (cond === 'false') return { matched: true, value: false };
+  if (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(cond) && env.has(cond)) {
+    const entry = env.get(cond);
+    if (entry.type === 'boolean') {
+      return { matched: true, value: entry.value === 'true' };
+    }
+  }
+
+  // 1. Logical OR (||) — lowest precedence
+  const orIdx = findTopLevelBinaryOp(cond, '||');
+  if (orIdx !== -1) {
+    const leftRes = evaluateBooleanExpression(cond.slice(0, orIdx), env);
+    if (leftRes.error) return leftRes;
+    const rightRes = evaluateBooleanExpression(cond.slice(orIdx + 2), env);
+    if (rightRes.error) return rightRes;
+    return { matched: true, value: Boolean(leftRes.value || rightRes.value) };
+  }
+
+  // 2. Logical AND (&&)
+  const andIdx = findTopLevelBinaryOp(cond, '&&');
+  if (andIdx !== -1) {
+    const leftRes = evaluateBooleanExpression(cond.slice(0, andIdx), env);
+    if (leftRes.error) return leftRes;
+    const rightRes = evaluateBooleanExpression(cond.slice(andIdx + 2), env);
+    if (rightRes.error) return rightRes;
+    return { matched: true, value: Boolean(leftRes.value && rightRes.value) };
+  }
+
+  // 3. Logical NOT (!)
+  if (cond.startsWith('!') && !cond.startsWith('!=')) {
+    const innerRes = evaluateBooleanExpression(cond.slice(1), env);
+    if (innerRes.error) return innerRes;
+    return { matched: true, value: !innerRes.value };
+  }
+
+  // 4. Detect chained comparisons trap (e.g. 2 <= x <= 10)
+  const strippedQuotes = cond.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+  const relMatches = strippedQuotes.match(/<=|>=|==|!=|<|>/g);
+  if (relMatches && relMatches.length >= 2) {
+    return {
+      error: true,
+      errorType: 'chained_comparison_trap',
+      diffMessage: `ممنوع ربط المقارنات في جافا مثل (${cond}).`,
+      mentorHint:
+        'ممنوع في الجافا ربط المقارنات مثل الجبر (2 <= x <= 10)! ادمجيها باستخدام && مثل (x >= 2 && x <= 10).',
+    };
+  }
+
+  const ops = ['==', '!=', '>=', '<=', '>', '<'];
+  for (let o = 0; o < ops.length; o += 1) {
+    const op = ops[o];
+    // Find op outside quotes/parens
+    let depth = 0;
+    for (let i = 0; i <= cond.length - op.length; i += 1) {
+      const ch = cond[i];
+      if (ch === '"' || ch === "'") {
+        i += 1;
+        while (i < cond.length) {
+          if (cond[i] === '\\') i += 2;
+          else if (cond[i] === ch) break;
+          else i += 1;
+        }
+        continue;
+      }
+      if (ch === '(') depth += 1;
+      else if (ch === ')') depth -= 1;
+      else if (depth === 0 && cond.slice(i, i + op.length) === op) {
+        // Ensure '>' or '<' isn't part of '>=' or '<='
+        if ((op === '>' || op === '<') && cond[i + 1] === '=') continue;
+        const leftStr = cond.slice(0, i).trim();
+        const rightStr = cond.slice(i + op.length).trim();
+        if ((op === '==' || op === '!=') && (leftStr === 'true' || leftStr === 'false' || rightStr === 'true' || rightStr === 'false')) {
+          const lBool = evaluateBooleanExpression(leftStr, env);
+          const rBool = evaluateBooleanExpression(rightStr, env);
+          if (lBool.matched && rBool.matched) {
+            return { matched: true, value: op === '==' ? lBool.value === rBool.value : lBool.value !== rBool.value };
+          }
+        }
+        const lEval = evaluateArithmeticExpression(leftStr, env, { allowSingle: true });
+        const rEval = evaluateArithmeticExpression(rightStr, env, { allowSingle: true });
+        if (lEval.error) return lEval;
+        if (rEval.error) return rEval;
+        if (lEval.matched && rEval.matched) {
+          const lv = lEval.numericValue ?? Number(lEval.value);
+          const rv = rEval.numericValue ?? Number(rEval.value);
+          const res =
+            op === '==' ? lv === rv
+            : op === '!=' ? lv !== rv
+            : op === '>=' ? lv >= rv
+            : op === '<=' ? lv <= rv
+            : op === '>' ? lv > rv
+            : lv < rv;
+          return { matched: true, value: res };
+        }
+      }
+    }
+  }
+
+  return {
+    error: true,
+    errorType: 'invalid_condition',
+    diffMessage: `شرط غير صالح: ${cond}`,
+    mentorHint: 'تأكدي من كتابة الشرط بشكل سليم باستخدام == أو != أو > أو < أو >= أو <= أو && و || و !.',
+  };
+}
+
+function extractSingleOrBlockBody(body, startIdx) {
+  let after = startIdx;
+  while (after < body.length && /\s/.test(body[after])) after += 1;
+  if (after >= body.length) return null;
+
+  if (body[after] === '{') {
+    const closeBrace = findMatchingBrace(body, after);
+    if (closeBrace === -1) return null;
+    return {
+      branchBody: body.slice(after + 1, closeBrace),
+      nextCursor: closeBrace + 1,
+    };
+  }
+
+  // Single statement without braces (terminated by semicolon outside quotes)
+  let k = after;
+  while (k < body.length) {
+    const c = body[k];
+    if (c === '"' || c === "'") {
+      k += 1;
+      while (k < body.length) {
+        if (body[k] === '\\') k += 2;
+        else if (body[k] === c) {
+          k += 1;
+          break;
+        } else k += 1;
+      }
+      continue;
+    }
+    if (c === ';') {
+      return {
+        branchBody: body.slice(after, k + 1),
+        nextCursor: k + 1,
+      };
+    }
+    k += 1;
+  }
+  return null;
+}
+
+function parseSwitchLabels(switchBody) {
+  const labels = [];
+  let i = 0;
+  let depth = 0;
+
+  while (i < switchBody.length) {
+    const ch = switchBody[i];
+    if (ch === '"' || ch === "'") {
+      i += 1;
+      while (i < switchBody.length) {
+        if (switchBody[i] === '\\') i += 2;
+        else if (switchBody[i] === ch) {
+          i += 1;
+          break;
+        } else i += 1;
+      }
+      continue;
+    }
+    if (ch === '{' || ch === '(') {
+      depth += 1;
+      i += 1;
+      continue;
+    }
+    if (ch === '}' || ch === ')') {
+      depth -= 1;
+      i += 1;
+      continue;
+    }
+
+    if (depth === 0 && (i === 0 || !/[A-Za-z0-9_$]/.test(switchBody[i - 1]))) {
+      const slice = switchBody.slice(i);
+      const caseMatch = slice.match(/^case\s+([^:]+?)\s*:/);
+      if (caseMatch) {
+        if (labels.length > 0) {
+          labels[labels.length - 1].end = i;
+        }
+        const colonIdx = i + caseMatch[0].length;
+        labels.push({
+          type: 'case',
+          rawValue: caseMatch[1].trim(),
+          start: colonIdx,
+          end: switchBody.length,
+        });
+        i = colonIdx;
+        continue;
+      }
+
+      const defaultMatch = slice.match(/^default\s*:/);
+      if (defaultMatch) {
+        if (labels.length > 0) {
+          labels[labels.length - 1].end = i;
+        }
+        const colonIdx = i + defaultMatch[0].length;
+        labels.push({
+          type: 'default',
+          rawValue: null,
+          start: colonIdx,
+          end: switchBody.length,
+        });
+        i = colonIdx;
+        continue;
+      }
+    }
+    i += 1;
+  }
+
+  return labels.map((lbl) => ({
+    type: lbl.type,
+    rawValue: lbl.rawValue,
+    statementsStr: switchBody.slice(lbl.start, lbl.end).trim(),
+  }));
+}
+
 function splitStatements(body) {
   const statements = [];
   let current = '';
@@ -284,6 +636,72 @@ function splitStatements(body) {
         i += 1;
       }
       continue;
+    }
+
+    // Check for `if (...)` chain (with or without `{}`) when current buffer is empty
+    if (!current.trim() && body.slice(i).match(/^if\s*\(/)) {
+      const branches = [];
+      let cursor = i;
+      while (cursor < body.length) {
+        const slice = body.slice(cursor);
+        const isFirst = branches.length === 0;
+        const headMatch = isFirst
+          ? slice.match(/^if\s*\(/)
+          : slice.match(/^\s*else\s+if\s*\(/);
+
+        if (headMatch) {
+          const openParen = cursor + headMatch[0].length - 1;
+          const closeParen = findMatchingParen(body, openParen);
+          if (closeParen === -1) break;
+          const cond = body.slice(openParen + 1, closeParen).trim();
+          const extracted = extractSingleOrBlockBody(body, closeParen + 1);
+          if (!extracted) break;
+          branches.push({ condition: cond, body: extracted.branchBody });
+          cursor = extracted.nextCursor;
+          continue;
+        }
+
+        const elseMatch = slice.match(/^\s*else(?![A-Za-z0-9_$])/);
+        if (!isFirst && elseMatch) {
+          const extracted = extractSingleOrBlockBody(body, cursor + elseMatch[0].length);
+          if (!extracted) break;
+          branches.push({ condition: null, body: extracted.branchBody });
+          cursor = extracted.nextCursor;
+          break;
+        }
+        break;
+      }
+
+      if (branches.length > 0) {
+        statements.push({ type: 'if_chain', branches });
+        i = cursor;
+        continue;
+      }
+    }
+
+    // Check for `switch (...) { ... }` when current buffer is empty
+    if (!current.trim() && body.slice(i).match(/^switch\s*\(/)) {
+      const switchHead = body.slice(i).match(/^switch\s*\(/);
+      const openParen = i + switchHead[0].length - 1;
+      const closeParen = findMatchingParen(body, openParen);
+      if (closeParen !== -1) {
+        const switchExpr = body.slice(openParen + 1, closeParen).trim();
+        let after = closeParen + 1;
+        while (after < body.length && /\s/.test(body[after])) after += 1;
+        if (body[after] === '{') {
+          const closeBrace = findMatchingBrace(body, after);
+          if (closeBrace !== -1) {
+            const switchBody = body.slice(after + 1, closeBrace);
+            statements.push({
+              type: 'switch_stmt',
+              expr: switchExpr,
+              labels: parseSwitchLabels(switchBody),
+            });
+            i = closeBrace + 1;
+            continue;
+          }
+        }
+      }
     }
 
     if (ch === ';') {
@@ -1037,10 +1455,14 @@ function validateValueForType(type, rawVal, varName, env = new Map()) {
       };
     }
     if (val !== 'true' && val !== 'false') {
+      const boolRes = evaluateBooleanExpression(val, env);
+      if (boolRes.matched) {
+        return { error: false, value: String(boolRes.value) };
+      }
       return {
         error: true,
         diffMessage: `قيمة boolean غير صالحة: ${val}`,
-        mentorHint: 'خانة boolean فيها حالتين بس: true أو false (من غير تنصيص).',
+        mentorHint: 'خانة boolean فيها حالتين بس: true أو false (أو تعبير منطقي صحيح).',
       };
     }
     return { error: false, value: val };
@@ -1100,7 +1522,7 @@ function validateIdentifierName(varName) {
   return { valid: true };
 }
 
-function executeMainStatements(mainBody) {
+function executeMainStatements(mainBody, sharedState = null) {
   const split = splitStatements(mainBody);
   if (split.missingSemicolonStmt) {
     return {
@@ -1111,13 +1533,95 @@ function executeMainStatements(mainBody) {
     };
   }
 
-  const env = new Map();
-  const reassignedVars = new Set();
-  let rawCombined = '';
-  let hasPrintCall = false;
+  const state = sharedState || {
+    env: new Map(),
+    reassignedVars: new Set(),
+    rawCombined: '',
+    hasPrintCall: false,
+  };
+  const { env, reassignedVars } = state;
 
   for (let idx = 0; idx < split.statements.length; idx += 1) {
     const stmt = split.statements[idx];
+
+    if (stmt === 'break') {
+      return { ...state, breakHit: true };
+    }
+
+    if (typeof stmt === 'object' && stmt.type === 'switch_stmt') {
+      const exprTrim = stmt.expr.trim();
+      const varEntry = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(exprTrim) ? env.get(exprTrim) : null;
+      if (exprTrim.startsWith('"') || (varEntry && varEntry.type === 'String')) {
+        return {
+          errorType: 'switch_invalid_type',
+          diffMessage: 'switch في المنهج الحالي يدعم القيم الصحيحة (int و char) فقط.',
+          mentorHint:
+            'في منهجنا جملة switch تعمل مع الأعداد الصحيحة int والحروف char فقط (وليس String)!',
+        };
+      }
+      const swEval = evaluateArithmeticExpression(exprTrim, env, { allowSingle: true });
+      if (swEval.error) return swEval;
+      if (!swEval.matched) {
+        return {
+          errorType: 'invalid_switch_expr',
+          diffMessage: `تعبير switch غير صالح: ${stmt.expr}`,
+          mentorHint: 'تأكدي من تمرير متغير int أو char سليم داخل أقواس switch (...).',
+        };
+      }
+      const swNum = swEval.numericValue ?? Number(swEval.value);
+
+      let startIdx = -1;
+      let defaultIdx = -1;
+      for (let l = 0; l < stmt.labels.length; l += 1) {
+        const lbl = stmt.labels[l];
+        if (lbl.type === 'default') {
+          defaultIdx = l;
+          continue;
+        }
+        const caseEval = evaluateArithmeticExpression(lbl.rawValue, env, { allowSingle: true });
+        if (caseEval.error) return caseEval;
+        if (caseEval.matched) {
+          const caseNum = caseEval.numericValue ?? Number(caseEval.value);
+          if (caseNum === swNum) {
+            startIdx = l;
+            break;
+          }
+        }
+      }
+      if (startIdx === -1) startIdx = defaultIdx;
+
+      if (startIdx !== -1) {
+        for (let k = startIdx; k < stmt.labels.length; k += 1) {
+          const branchBody = stmt.labels[k].statementsStr;
+          if (!branchBody) continue;
+          const res = executeMainStatements(branchBody, state);
+          if (res.errorType) return res;
+          if (res.breakHit) break;
+        }
+      }
+      continue;
+    }
+
+    if (typeof stmt === 'object' && stmt.type === 'if_chain') {
+      for (let b = 0; b < stmt.branches.length; b += 1) {
+        const branch = stmt.branches[b];
+        if (branch.condition === null) {
+          const res = executeMainStatements(branch.body, state);
+          if (res.errorType) return res;
+          if (res.breakHit) return { ...state, breakHit: true };
+          break;
+        }
+        const condRes = evaluateBooleanExpression(branch.condition, env);
+        if (condRes.error) return condRes;
+        if (condRes.value) {
+          const res = executeMainStatements(branch.body, state);
+          if (res.errorType) return res;
+          if (res.breakHit) return { ...state, breakHit: true };
+          break;
+        }
+      }
+      continue;
+    }
 
     // Lowercase string check
     if (/^(?:final\s+)?string\s+/.test(stmt)) {
@@ -1142,7 +1646,7 @@ function executeMainStatements(mainBody) {
     // Print statement
     const printMatch = stmt.match(/^System\.out\.(println|print)\s*\(([\s\S]*)\)$/);
     if (printMatch) {
-      hasPrintCall = true;
+      state.hasPrintCall = true;
       const method = printMatch[1];
       const rawArg = printMatch[2].trim();
 
@@ -1155,7 +1659,7 @@ function executeMainStatements(mainBody) {
               'خدي بالك! println() فاضية مسموحة وبتسيب سطر فاضي، لكن print() فاضية بتوقف البرنامج بـ Compile Error!',
           };
         }
-        rawCombined += '\n';
+        state.rawCombined += '\n';
         continue;
       }
 
@@ -1179,8 +1683,8 @@ function executeMainStatements(mainBody) {
           };
         }
         if (concatArg.matched) {
-          rawCombined += concatArg.value;
-          if (method === 'println') rawCombined += '\n';
+          state.rawCombined += concatArg.value;
+          if (method === 'println') state.rawCombined += '\n';
           continue;
         }
       }
@@ -1195,8 +1699,8 @@ function executeMainStatements(mainBody) {
               'تأكدي إن النص محطوط بين "..." ولو عايزة تطبعي علامة تنصيص جواه اكتبي قبلها \\" عشان متقفلش النص!',
           };
         }
-        rawCombined += parsed.value;
-        if (method === 'println') rawCombined += '\n';
+        state.rawCombined += parsed.value;
+        if (method === 'println') state.rawCombined += '\n';
         continue;
       }
 
@@ -1208,21 +1712,21 @@ function executeMainStatements(mainBody) {
             mentorHint: `المتغير "${arg}" لسه متعملوش صندوق، أو لو قصدك تطبعي الكلمة نفسها حطيها بين "..."!`,
           };
         }
-        rawCombined += String(env.get(arg).value);
-        if (method === 'println') rawCombined += '\n';
+        state.rawCombined += String(env.get(arg).value);
+        if (method === 'println') state.rawCombined += '\n';
         continue;
       }
 
       const numericLiteralMatch = arg.match(/^\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$/);
       if (numericLiteralMatch) {
-        rawCombined += formatNumericResult(Number(numericLiteralMatch[1]));
-        if (method === 'println') rawCombined += '\n';
+        state.rawCombined += formatNumericResult(Number(numericLiteralMatch[1]));
+        if (method === 'println') state.rawCombined += '\n';
         continue;
       }
 
       if (arg === 'true' || arg === 'false') {
-        rawCombined += arg;
-        if (method === 'println') rawCombined += '\n';
+        state.rawCombined += arg;
+        if (method === 'println') state.rawCombined += '\n';
         continue;
       }
 
@@ -1235,12 +1739,12 @@ function executeMainStatements(mainBody) {
         };
       }
       if (arithArg.matched) {
-        rawCombined += arithArg.isChar
+        state.rawCombined += arithArg.isChar
           ? arithArg.charValue
           : arithArg.isFloat
             ? formatFloatResult(arithArg.numericValue)
             : arithArg.value;
-        if (method === 'println') rawCombined += '\n';
+        if (method === 'println') state.rawCombined += '\n';
         continue;
       }
 
@@ -1476,14 +1980,16 @@ function executeMainStatements(mainBody) {
   return {
     env,
     reassignedVars,
-    rawCombined,
-    hasPrintCall,
+    rawCombined: state.rawCombined,
+    hasPrintCall: state.hasPrintCall,
   };
 }
 
 export function validateJavaProgram(
   code,
-  {
+  options
+) {
+  const {
     expectedClassName,
     expectedOutput,
     requiredTokens = [],
@@ -1497,8 +2003,52 @@ export function validateJavaProgram(
     requireJavadoc = false,
     mustKeepCodeText = [],
     mockInputs = [],
+    testCases = [],
+    requireSwitch = false,
+  } = options;
+
+  if (requireSwitch) {
+    const strippedForSwitch = stripAndAnalyzeComments(code || '').stripped || '';
+    if (!/\bswitch\s*\(/.test(strippedForSwitch)) {
+      return {
+        passed: false,
+        actualOutput: '',
+        expectedOutput,
+        diffMessage: 'لم يتم استخدام جملة switch في الحل.',
+        checks: [{ label: 'استخدام جملة switch', passed: false }],
+        mentorHint:
+          'الحل منطقي، لكن الخواجة يريد تنظيم الاختيارات باستخدام جملة switch كما طلبنا في المهمة!',
+        errorType: 'missing_switch',
+      };
+    }
   }
-) {
+
+  if (Array.isArray(testCases) && testCases.length > 0) {
+    for (let tIdx = 0; tIdx < testCases.length; tIdx += 1) {
+      const tc = testCases[tIdx];
+      const tcRes = validateJavaProgram(code, {
+        ...options,
+        mockInputs: tc.mockInputs,
+        expectedOutput: tc.expectedOutput,
+        testCases: [],
+      });
+      if (!tcRes.passed) {
+        return {
+          ...tcRes,
+          diffMessage: `اختبار #${tIdx + 1} (${(tc.mockInputs || []).join(', ')}): ${tcRes.diffMessage}`,
+        };
+      }
+    }
+    return {
+      passed: true,
+      actualOutput: testCases[0].expectedOutput,
+      expectedOutput: testCases[0].expectedOutput,
+      diffMessage: '',
+      checks: [{ label: `نجاح جميع حالات الاختبار (${testCases.length})`, passed: true }],
+      mentorHint: '',
+      errorType: null,
+    };
+  }
   const raw = code || '';
   const trimmed = raw.trim();
 
@@ -1653,6 +2203,12 @@ export function validateJavaProgram(
         'راجعي الأقواس المعقوفة { } يا بشمهندسة؛ كل علبة (الكلاس ودالة main) لازم تتفتح بـ { وتتقفل بـ }.',
       errorType: 'unbalanced_braces',
     });
+  }
+
+  // 2.5 Detect famous if-statement exam traps before executing
+  const ifTrap = detectIfExamTraps(activeCode);
+  if (ifTrap) {
+    return buildResult(ifTrap);
   }
 
   // 3. Check main method signature
