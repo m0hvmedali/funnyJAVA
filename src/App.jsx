@@ -3,6 +3,7 @@ import AvatarCursorLayer from './components/canvas/AvatarCursorLayer';
 import LevelNavigator from './components/layout/LevelNavigator';
 import Onboarding from './components/ui/Onboarding';
 import KnowledgeVaultModal from './components/ui/KnowledgeVaultModal';
+import LecturesNotesModal from './components/ui/LecturesNotesModal';
 import Level1FinaleModal from './components/ui/Level1FinaleModal';
 import Level2FinaleModal from './components/ui/Level2FinaleModal';
 import Level3FinaleModal from './components/ui/Level3FinaleModal';
@@ -201,8 +202,9 @@ export default function App() {
       {/* Onboarding or Native HiDPI 2D Lesson Overlays */}
       {!isStarted ? <Onboarding /> : showLessonOverlay && <ActivePageRenderer />}
 
-      {/* Persistent Knowledge Vault Modal */}
+      {/* Persistent Knowledge Vault & Lectures Notes Modals */}
       {isStarted && <KnowledgeVaultModal />}
+      {isStarted && <LecturesNotesModal />}
 
       {/* Isolated Side Speech Bubble for Eng. Mohamed */}
       <MentorSideBubble />

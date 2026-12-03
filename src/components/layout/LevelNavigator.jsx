@@ -12,6 +12,7 @@ export function FloatingGameHUD({ isLessonView = false }) {
   const knowledgeVault = useGameStore((state) => state.knowledgeVault);
   const isVaultOpen = useGameStore((state) => state.isVaultOpen);
   const isRewardsGalleryOpen = useGameStore((state) => state.isRewardsGalleryOpen);
+  const isLecturesNotesOpen = useGameStore((state) => state.isLecturesNotesOpen);
   const activeLevelId = useGameStore((state) => state.activeLevelId);
   const activePageId = useGameStore((state) => state.activePageId);
   const workspaceMode = useGameStore((state) => state.workspaceMode);
@@ -24,6 +25,7 @@ export function FloatingGameHUD({ isLessonView = false }) {
   const setVaultOpen = useGameStore((state) => state.setVaultOpen);
   const openRewardsGallery = useGameStore((state) => state.openRewardsGallery);
   const closeRewardsGallery = useGameStore((state) => state.closeRewardsGallery);
+  const setLecturesNotesOpen = useGameStore((state) => state.setLecturesNotesOpen);
 
   const displayName = userName.trim() || 'Developer';
   const currentLevel =
@@ -149,6 +151,23 @@ export function FloatingGameHUD({ isLessonView = false }) {
           type="button"
           onClick={() => {
             setVaultOpen(false);
+            closeRewardsGallery();
+            setLecturesNotesOpen(!isLecturesNotesOpen);
+          }}
+          className={`cursor-pointer rounded-xl border-b-2 px-3 py-2 text-xs font-bold shadow-lg backdrop-blur-md transition-all active:translate-y-[1px] ${
+            isLecturesNotesOpen
+              ? 'border-[#34D399] bg-[#059669] text-white shadow-[0_0_18px_rgba(52,211,153,0.45)]'
+              : 'border border-[#34D399]/35 border-b-[#059669]/70 bg-[#2A1F3D]/90 text-[#FFF5FA] hover:border-[#34D399] hover:bg-[#352849]'
+          }`}
+        >
+          📚 Lectures notes
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setVaultOpen(false);
+            setLecturesNotesOpen(false);
             if (isRewardsGalleryOpen) {
               closeRewardsGallery();
             } else {
@@ -164,6 +183,7 @@ export function FloatingGameHUD({ isLessonView = false }) {
           type="button"
           onClick={() => {
             closeRewardsGallery();
+            setLecturesNotesOpen(false);
             setVaultOpen(!isVaultOpen);
           }}
           className="cursor-pointer rounded-xl border border-[#F472B6]/40 border-b-2 border-b-[#DB2777]/70 bg-[#2A1F3D]/90 px-3 py-2 text-xs font-bold text-[#FFF5FA] shadow-lg backdrop-blur-md transition-all hover:border-[#F472B6] hover:bg-[#352849] active:translate-y-[1px]"

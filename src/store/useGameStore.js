@@ -59,6 +59,7 @@ export const useGameStore = create(
       // Rewards & Certificates Gallery State
       isRewardsGalleryOpen: false,
       rewardsGalleryLevelId: 1,
+      isLecturesNotesOpen: false,
 
       // In-Session IDE Attempt & Progressive Hint Tracking (non-persisted)
       ideSessions: {},
@@ -293,6 +294,8 @@ export const useGameStore = create(
         })),
 
       closeRewardsGallery: () => set({ isRewardsGalleryOpen: false }),
+
+      setLecturesNotesOpen: (open) => set({ isLecturesNotesOpen: Boolean(open) }),
 
       devQuickLogin: () =>
         set({
